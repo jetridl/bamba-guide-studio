@@ -10,6 +10,7 @@ import { ChipRow } from "@/components/bamba/Segmented"
 import { Sheet } from "@/components/bamba/Sheet"
 import { ListRow, ListSurface } from "@/components/bamba/Surface"
 import { GuideStatusPill, Pill, StateDot, statusLabel, statusTone } from "@/components/bamba/pills"
+import { useAuth } from "@/lib/auth"
 import { journeyApi, type Journey } from "@/lib/journeyApi"
 import type { GuideStatus } from "@/lib/types"
 
@@ -27,6 +28,7 @@ export function JourneyListPage() {
   const [journeys, setJourneys] = useState<Journey[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { canPublish } = useAuth()
   const [refreshing, setRefreshing] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>("all")
@@ -82,10 +84,12 @@ export function JourneyListPage() {
       actions={
         <>
           <div className="hidden items-center gap-2 md:flex">
-            <ActionButton size="compact" disabled={refreshing} onClick={() => void refresh()}>
-              <RefreshCw className={refreshing ? "animate-spin" : undefined} />
-              {refreshing ? "Checking" : "Refresh"}
-            </ActionButton>
+            {canPublish ? (
+              <ActionButton size="compact" disabled={refreshing} onClick={() => void refresh()}>
+                <RefreshCw className={refreshing ? "animate-spin" : undefined} />
+                {refreshing ? "Checking" : "Refresh"}
+              </ActionButton>
+            ) : null}
             <ActionButton size="compact" variant="primary" asChild>
               <Link to="/journeys/new">
                 <Plus />
@@ -171,14 +175,16 @@ export function JourneyListPage() {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="Journeys">
         <ActionList
           items={[
-            {
-              key: "refresh",
-              icon: RefreshCw,
-              title: refreshing ? "Checking" : "Refresh",
-              description: "Look in guides/journeys for new files",
-              onSelect: () => void refresh(),
-            },
             { key: "new", icon: Plus, title: "New Journey", description: "Start an empty Journey", to: "/journeys/new" },
+            ...(canPublish
+              ? [{
+                  key: "refresh",
+                  icon: RefreshCw,
+                  title: refreshing ? "Checking" : "Refresh",
+                  description: "Look in guides/journeys for new files",
+                  onSelect: () => void refresh(),
+                }]
+              : []),
           ]}
         />
       </Sheet>

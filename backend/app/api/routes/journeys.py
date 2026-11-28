@@ -10,7 +10,15 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.auth import (
+    add_contributor,
+    check_second_editor,
+    current_email,
+    require_publisher,
+    start_attribution,
+)
 from app.core.config import settings
+from app.services.activity import record
 from app.core.database import get_db
 from app.models import Guide, Poem
 from app.models.journey import Journey, JourneyPoem
@@ -107,16 +115,27 @@ def save(db: Session, journey: Journey, data: JourneyInput) -> dict[str, Any]:
         row.order_index, row.note_json = index, item.note
         keep.append(row)
     journey.poems = keep
+    changed = False
     if creating:
         journey.version, journey.status = expected, "draft"
+        start_attribution(journey)
     elif not same_content(before, payload(journey)):
+        changed = True
         if is_fixed(db, journey):
             journey.version = next_free_version(db, journey)
+            # A new version: only the person who started it has worked on it.
+            start_attribution(journey)
+        else:
+            add_contributor(journey)
         # Approval covers the words as they stood.
         if journey.status in {"approved", "exported"}:
             journey.status = "in_review"
+            journey.approved_by = None
     db.add(journey)
     db.commit()
+    if creating or changed:
+        record(db, "created" if creating else "edited", "journey", journey.id, journey.title,
+               {"version": journey.version})
     return detail(get_journey(db, journey.id))
 
 
@@ -125,10 +144,12 @@ def list_journeys(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     return [detail(journey) for journey in db.scalars(select(Journey).order_by(Journey.title)).all()]
 
 
-@router.post("/journeys/refresh")
+@router.post("/journeys/refresh", dependencies=[Depends(require_publisher)])
 def refresh_journeys(db: Session = Depends(get_db)) -> dict[str, list[str]]:
     """Add published Journeys, then drafts, that Studio does not hold yet. Never overwrites Studio edits."""
-    return asdict(load_journey_folders(db, [settings.published_journeys_dir, settings.journeys_dir]))
+    report = load_journey_folders(db, [settings.published_journeys_dir, settings.journeys_dir])
+    record(db, "refreshed", "journeys", None, "guides/journeys", {"loaded": report.loaded, "failed": report.failed})
+    return asdict(report)
 
 
 @router.get("/journey-poems")
@@ -167,7 +188,9 @@ def mark_in_review(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> dict
         raise HTTPException(status_code=409, detail="This version is published and never changes. "
                             "Edit the Journey and save to start the next version, then mark it in review.")
     journey.status = "in_review"
+    journey.submitted_by = current_email()
     db.commit()
+    record(db, "marked_in_review", "journey", journey.id, journey.title, {"version": journey.version})
     return detail(journey)
 
 
@@ -180,19 +203,22 @@ def approve(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, A
         # One editor writes and marks the Journey in review; a second editor approves it.
         raise HTTPException(status_code=409, detail="Mark the Journey in review first. "
                             "A second editor approves what the writer hands over.")
+    check_second_editor(journey.contributors_json, journey.submitted_by, "Journey")
     require_notes_closed(len(open_notes(journey)))
     result = validation(db, journey)
     if not result["valid"]:
         raise HTTPException(status_code=409, detail=result)
     journey.status = "approved"
+    journey.approved_by = current_email()
     if matches_published(journey):
         # Re-approved after a note, with no change: exports/ holds exactly this version.
         journey.status = "exported"
     db.commit()
+    record(db, "approved", "journey", journey.id, journey.title, {"version": journey.version})
     return detail(journey)
 
 
-@router.get("/journeys/{journey_id}/export")
+@router.get("/journeys/{journey_id}/export", dependencies=[Depends(require_publisher)])
 def export(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
     journey = get_journey(db, journey_id)
     result = validation(db, journey)
@@ -200,16 +226,21 @@ def export(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
         raise HTTPException(status_code=409, detail={"message": "Approve a valid Journey before export.", **result})
     journey.status = "exported"
     db.commit()
+    record(db, "downloaded", "journey", journey.id, journey.title, {"version": journey.version})
     return Response(content=json.dumps(payload(journey), indent=2), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="{journey.external_id}_journey.json"'})
 
 
-@router.post("/journeys/{journey_id}/publish")
+@router.post("/journeys/{journey_id}/publish", dependencies=[Depends(require_publisher)])
 def publish(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Write exports/journeys/<journey_id>/ for the Bamba app, with its cover image."""
     with publication_lock:
-        result = publish_journey(db, get_journey(db, journey_id), settings.published_journeys_dir,
+        journey = get_journey(db, journey_id)
+        result = publish_journey(db, journey, settings.published_journeys_dir,
                                  settings.published_guides_dir, settings.journeys_dir)
+        journey.published_by = current_email()
+        record(db, "published", "journey", journey.id, journey.title,
+               {"version": journey.version, "path": result["path"]})
         result["sync"] = sync_content()
         return result
 
@@ -242,11 +273,12 @@ def read_version(journey_id: uuid.UUID, version: int, db: Session = Depends(get_
                       for item in row.payload_json["poems"]]}
 
 
-@router.post("/journeys/{journey_id}/versions/{version}/restore")
+@router.post("/journeys/{journey_id}/versions/{version}/restore", dependencies=[Depends(require_publisher)])
 def use_version(journey_id: uuid.UUID, version: int, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Make a saved version the latest copy. The latest copy is kept as a version first."""
     journey = get_journey(db, journey_id)
     restore_version(db, journey, version)
+    record(db, "restored_version", "journey", journey.id, journey.title, {"from": version, "version": journey.version})
     return detail(get_journey(db, journey_id))
 
 

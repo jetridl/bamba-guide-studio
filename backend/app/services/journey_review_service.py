@@ -17,6 +17,14 @@ def back_to_review(journey: Journey) -> None:
     """Send an approved Journey back to the approval queue."""
     if journey.status in {"approved", "exported"}:
         journey.status = "in_review"
+        journey.approved_by = None
+
+
+def _log(db: Session, action: str, note: JourneyReviewComment) -> None:
+    from app.services.activity import record
+
+    record(db, action, "journey", note.journey_id, note.journey.title,
+           {"note": note.comment[:200], "severity": note.severity})
 
 
 def note_to_dict(note: JourneyReviewComment) -> dict[str, Any]:
@@ -58,6 +66,7 @@ def add_note(db: Session, journey: Journey, data: ReviewNoteInput) -> dict[str, 
     # A new note on an approved Journey: it waits for approval again.
     back_to_review(journey)
     db.commit()
+    _log(db, "added_note", note)
     db.refresh(note)
     return note_to_dict(note)
 
@@ -70,7 +79,10 @@ def set_note_status(db: Session, note_id: uuid.UUID, value: str) -> dict[str, An
     if value == "open" and note.status != "open":
         # A reopened note on an approved Journey: it waits for approval again.
         back_to_review(note.journey)
+    previous = note.status
     note.status = value
     db.commit()
+    if previous != value:
+        _log(db, "reopened_note" if value == "open" else f"{value}_note", note)
     db.refresh(note)
     return note_to_dict(note)

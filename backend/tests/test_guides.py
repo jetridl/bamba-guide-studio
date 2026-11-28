@@ -14,6 +14,7 @@ from sqlalchemy.pool import StaticPool
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["LOAD_PUBLISHED_GUIDES"] = "false"
+os.environ["AUTH_MODE"] = "dev"
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -22,10 +23,14 @@ from app.main import app  # noqa: E402
 from app.services.json_schema import validate_json_schema  # noqa: E402
 
 
+WRITER = {"X-Studio-Dev-User": "writer@test"}
+APPROVER = {"X-Studio-Dev-User": "approver@test"}
+
+
 def approve(client: TestClient, url: str):
     """Approve the way the team does: the writer marks the guide in review, then a second editor approves."""
-    client.post(url.removesuffix("/approve") + "/mark-in-review")
-    return client.post(url)
+    client.post(url.removesuffix("/approve") + "/mark-in-review", headers=WRITER)
+    return client.post(url, headers=APPROVER)
 
 
 @pytest.fixture
@@ -681,26 +686,26 @@ def test_approval_needs_the_in_review_step(client: TestClient) -> None:
 
     assert refused.status_code == 409 and "Mark the guide in review first" in refused.json()["detail"]
     assert _status(client, imported["id"]) == "draft"
-    assert client.post(f"/api/guides/{imported['id']}/mark-in-review").json()["status"] == "in_review"
-    assert client.post(f"/api/guides/{imported['id']}/approve").json()["status"] == "approved"
+    assert client.post(f"/api/guides/{imported['id']}/mark-in-review", headers=WRITER).json()["status"] == "in_review"
+    assert client.post(f"/api/guides/{imported['id']}/approve", headers=APPROVER).json()["status"] == "approved"
 
 
 def test_approval_needs_every_review_note_closed(client: TestClient) -> None:
     imported = client.post("/api/import/guide", json=load_example()).json()
-    client.post(f"/api/guides/{imported['id']}/mark-in-review")
+    client.post(f"/api/guides/{imported['id']}/mark-in-review", headers=WRITER)
     # Even a suggestion blocks approval until someone closes it.
     first = client.post("/api/import/review", json=_review("suggestion", "note_1")).json()["comments"][0]
     second = client.post("/api/import/review", json=_review("note", "note_2")).json()["comments"][0]
 
-    refused = client.post(f"/api/guides/{imported['id']}/approve")
+    refused = client.post(f"/api/guides/{imported['id']}/approve", headers=APPROVER)
     assert refused.status_code == 409 and "2 notes are still open" in refused.json()["detail"]
 
     client.patch(f"/api/review-comments/{first['id']}", json={"status": "resolved"})
-    refused = client.post(f"/api/guides/{imported['id']}/approve")
+    refused = client.post(f"/api/guides/{imported['id']}/approve", headers=APPROVER)
     assert refused.status_code == 409 and "1 note is still open" in refused.json()["detail"]
 
     client.patch(f"/api/review-comments/{second['id']}", json={"status": "dismissed"})
-    assert client.post(f"/api/guides/{imported['id']}/approve").json()["status"] == "approved"
+    assert client.post(f"/api/guides/{imported['id']}/approve", headers=APPROVER).json()["status"] == "approved"
 
 
 def test_a_new_review_note_sends_an_approved_guide_back_to_review(client: TestClient) -> None:
@@ -729,15 +734,17 @@ def test_notes_can_be_written_in_the_studio(client: TestClient) -> None:
     page = imported["sessions"][0]["pages"][0]
     url = f"/api/guides/{imported['id']}/review-comments"
 
+    # The signed-in user signs the note; a name sent with it does not count.
     on_page = client.post(url, json={"targetType": "page", "targetId": page["externalId"], "severity": "warning",
-                                     "category": "ux", "comment": "  The heading wraps badly.  ", "reviewer": "Ana"})
+                                     "category": "ux", "comment": "  The heading wraps badly.  ", "reviewer": "Bob"},
+                          headers={"X-Studio-Dev-User": "ana@test"})
     on_guide = client.post(url, json={"targetType": "guide", "comment": "Check the pacing of day 3."})
 
     assert on_page.status_code == 200, on_page.text
     note = on_page.json()
     assert (note["targetType"], note["targetId"], note["comment"], note["reviewer"], note["status"]) == (
         "page", page["externalId"], "The heading wraps badly.", "Ana", "open")
-    assert (on_guide.json()["targetId"], on_guide.json()["reviewer"]) == (imported["externalId"], "Studio editor")
+    assert (on_guide.json()["targetId"], on_guide.json()["reviewer"]) == (imported["externalId"], "Admin")
     # A new note sends the approved guide back to review, and blocks approval until closed.
     assert _status(client, imported["id"]) == "in_review"
     assert len(client.get(url).json()) == 2

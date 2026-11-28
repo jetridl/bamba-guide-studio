@@ -1,5 +1,5 @@
 import { UNREACHABLE, apiFetch } from "@/lib/api"
-import type { GuideStatus, NewReviewNote, ReviewComment } from "@/lib/types"
+import type { Attribution, GuideStatus, NewReviewNote, ReviewComment } from "@/lib/types"
 
 export type JourneyPoem = { poemId: string; title?: string; author?: string; note: string[] }
 
@@ -24,7 +24,7 @@ export type Journey = {
   closing: string[]
   coverImage: JourneyCoverImage | null
   poems: JourneyPoem[]
-}
+} & Attribution
 
 export type JourneyCandidate = { poemId: string; title: string; author: string }
 

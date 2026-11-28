@@ -71,6 +71,36 @@ def comment_to_dict(comment: GuideReviewComment) -> dict[str, Any]:
     return note_dict(comment, comment.review.reviewer)
 
 
+def attribution(db: Any, item: Any) -> dict[str, Any]:
+    """Who worked on the current version of a guide or Journey, with names, and whether that includes you.
+
+    youWorkedOnThis says the signed-in user changed this version or marked it in
+    review, so another editor approves it.
+    """
+    from sqlalchemy import select
+
+    from app.core.auth import current_user, default_name
+    from app.models.user import User
+
+    contributors = list(getattr(item, "contributors_json", None) or [])
+    emails = {email for email in [*contributors, item.submitted_by, item.approved_by, item.published_by] if email}
+    names: dict[str, str] = {}
+    if db is not None and emails:
+        names = {user.email: user.name for user in db.scalars(select(User).where(User.email.in_(emails)))}
+
+    def person(email: str | None) -> dict[str, str] | None:
+        return {"email": email, "name": names.get(email) or default_name(email)} if email else None
+
+    user = current_user()
+    return {
+        "contributors": [person(email) for email in contributors],
+        "submittedBy": person(item.submitted_by),
+        "approvedBy": person(item.approved_by),
+        "publishedBy": person(item.published_by),
+        "youWorkedOnThis": bool(user and (user.email in contributors or user.email == item.submitted_by)),
+    }
+
+
 def guide_to_dict(guide: Guide) -> dict[str, Any]:
     from app.services.guide_versions import is_fixed, next_free_version
     from app.services.publish_service import published_version
@@ -97,6 +127,7 @@ def guide_to_dict(guide: Guide) -> dict[str, Any]:
         "nextFreeVersion": next_free_version(db, guide) if db is not None else guide.content_version + 1,
         # Published or saved: the next edit starts version nextFreeVersion.
         "versionFixed": is_fixed(db, guide) if db is not None else guide.version > 0,
+        **attribution(db, guide),
         "status": guide.status,
         "metadata": guide.metadata_json or {},
         "poem": poem_to_dict(guide.poem),

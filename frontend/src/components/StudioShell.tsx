@@ -1,8 +1,11 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { NavLink } from "react-router"
-import { Moon, Sun, SunMoon } from "lucide-react"
+import { History, LogOut, Moon, Sun, SunMoon, Users } from "lucide-react"
 
+import { ActionList, type ActionItem } from "@/components/bamba/ActionList"
 import { IconButton } from "@/components/bamba/Button"
+import { Sheet } from "@/components/bamba/Sheet"
+import { ROLE_HINTS, ROLE_LABELS, useAuth } from "@/lib/auth"
 import { THEME_LABELS, useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { ContentSyncNotice } from "@/components/ContentSyncNotice"
@@ -21,6 +24,58 @@ export function ThemeButton({ className }: { className?: string }) {
     <IconButton tone="plain" className={className} onClick={cycle} aria-label={`Theme: ${THEME_LABELS[choice]}`} title={`Theme: ${THEME_LABELS[choice]}`}>
       <Icon />
     </IconButton>
+  )
+}
+
+function initials(name: string) {
+  const parts = name.split(/\s+/).filter(Boolean)
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?"
+}
+
+/** The signed-in person: who they are, their role, and the pages that go with it. */
+export function AccountButton({ className }: { className?: string }) {
+  const { me, isAdmin } = useAuth()
+  const [open, setOpen] = useState(false)
+  const role = me.role ?? "editor"
+  const items: ActionItem[] = [
+    { key: "activity", icon: History, title: "Activity", description: "Who did what, and when", to: "/activity" },
+    ...(isAdmin
+      ? [{ key: "users", icon: Users, title: "Users", description: "Add people and set their roles", to: "/users" }]
+      : []),
+    ...(me.signOutUrl
+      ? [{
+          key: "sign-out",
+          icon: LogOut,
+          title: "Sign out",
+          description: "End your Cloudflare sign-in on this device",
+          onSelect: () => window.location.assign(me.signOutUrl as string),
+        }]
+      : []),
+  ]
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`${me.name}, ${ROLE_LABELS[role]}`}
+        title={`${me.name} · ${ROLE_LABELS[role]}`}
+        className={cn(
+          "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-bamba-chip-border bg-bamba-chip-fill text-[13px] font-semibold text-bamba-glow transition hover:brightness-[0.98]",
+          className,
+        )}
+      >
+        {initials(me.name)}
+      </button>
+      <Sheet open={open} onOpenChange={setOpen} title={me.name} description={`${me.email} · ${ROLE_LABELS[role]}`}>
+        <p className="mb-4 text-sm leading-relaxed text-bamba-muted">{ROLE_HINTS[role]}</p>
+        {me.authMode === "dev" ? (
+          <p className="mb-4 rounded-field bg-bamba-quiet-surface p-3 text-[13px] text-bamba-quiet">
+            Dev mode: sign-in is not checked on this machine.
+          </p>
+        ) : null}
+        <ActionList items={items} />
+      </Sheet>
+    </>
   )
 }
 
@@ -54,6 +109,7 @@ export function StudioShell({ actions, children }: { active?: StudioTab; actions
         <div className="ml-auto flex items-center gap-2">
           <ThemeButton />
           {actions}
+          <AccountButton />
         </div>
       </header>
 

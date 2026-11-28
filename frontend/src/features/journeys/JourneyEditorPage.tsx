@@ -20,6 +20,7 @@ import {
 
 import { ActionList } from "@/components/bamba/ActionList"
 import { Banner } from "@/components/bamba/Banner"
+import { AttributionLine, OWN_WORK_HINT } from "@/components/AttributionLine"
 import { ContentSyncNotice } from "@/components/ContentSyncNotice"
 import { ReviewNotes, type NoteTarget } from "@/components/ReviewNotes"
 import { ActionButton, IconButton } from "@/components/bamba/Button"
@@ -30,6 +31,7 @@ import { GuideStatusPill, NotPublishedPill, Pill, statusLabel } from "@/componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { THEME_LABELS, useTheme } from "@/lib/theme"
 import { useIsPhone } from "@/lib/useMediaQuery"
+import { useAuth } from "@/lib/auth"
 import type { NewReviewNote, ReviewComment } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import {
@@ -84,6 +86,7 @@ export function JourneyEditorPage() {
   const [menuView, setMenuView] = useState<"menu" | "versions" | "version">("menu")
   const [versions, setVersions] = useState<JourneyVersionSummary[]>([])
   const [shownVersion, setShownVersion] = useState<JourneyVersionDetail | null>(null)
+  const { canPublish } = useAuth()
   const { choice, cycle } = useTheme()
 
   const refreshValidation = useCallback(async (id: string) => {
@@ -306,7 +309,10 @@ export function JourneyEditorPage() {
   const nextVersion = journey.nextFreeVersion ?? journey.version + 1
   // exports/ holds this version already: a version is published once.
   const published = journey.publishedVersion != null && journey.version <= journey.publishedVersion
-  const publishable = saved && !dirty && !published && ["approved", "exported"].includes(journey.status)
+  const publishable =
+    canPublish && saved && !dirty && !published && ["approved", "exported"].includes(journey.status)
+  // Whoever wrote this version or handed it over does not approve it.
+  const ownWork = Boolean(journey.youWorkedOnThis)
   // The next step in the same order as a guide: mark in review, approve, publish.
   const stage =
     journey.status === "draft"
@@ -314,14 +320,16 @@ export function JourneyEditorPage() {
       : journey.status === "in_review"
         ? {
             label: "Approve",
-            disabled: busy || dirty || openNotes > 0 || !validation?.valid,
+            disabled: busy || dirty || openNotes > 0 || !validation?.valid || ownWork,
             onClick: () => void changeStatus("approve"),
           }
-        : {
-            label: published ? `Version ${journey.version} is published` : "Publish journey",
-            disabled: busy || !publishable,
-            onClick: () => void publishJourney(),
-          }
+        : canPublish
+          ? {
+              label: published ? `Version ${journey.version} is published` : "Publish journey",
+              disabled: busy || !publishable,
+              onClick: () => void publishJourney(),
+            }
+          : { label: "Approved: a publisher publishes it", disabled: true, onClick: () => undefined }
   const saveState = busy ? "Working" : dirty ? "Unsaved changes" : saved ? "Saved" : "Draft"
 
   return (
@@ -565,6 +573,8 @@ export function JourneyEditorPage() {
             )}
           </Panel>
 
+          <AttributionLine item={journey} className="px-1 text-[13px] leading-relaxed text-bamba-muted" />
+
           <Panel>
             <SectionHeading
               title="Review notes"
@@ -670,11 +680,14 @@ export function JourneyEditorPage() {
             <div className="mt-4 flex flex-col gap-2.5">
               <ActionButton
                 variant="primary"
-                disabled={busy || dirty || shownVersion.version === journey.version}
+                disabled={busy || dirty || shownVersion.version === journey.version || !canPublish}
                 onClick={() => void takeVersion(shownVersion.version)}
               >
                 {shownVersion.version === journey.version ? "This is the version you edit" : "Use as latest"}
               </ActionButton>
+              {!canPublish && shownVersion.version !== journey.version ? (
+                <p className="text-center text-[13px] text-bamba-hint">A publisher brings back older versions.</p>
+              ) : null}
               {dirty ? <p className="text-center text-[13px] text-bamba-hint">Save your changes first.</p> : null}
               <ActionButton onClick={() => setMenuView("versions")}>
                 <ArrowLeft />
@@ -713,30 +726,36 @@ export function JourneyEditorPage() {
                 icon: Check,
                 title: "Approve",
                 description: "A second editor approves the Journey once it is in review",
-                disabled: busy || dirty || lockedByExport || !saved || journey.status !== "in_review" || openNotes > 0,
+                disabled:
+                  busy || dirty || lockedByExport || !saved || journey.status !== "in_review" || openNotes > 0 || ownWork,
                 disabledHint: dirty
                   ? "Save your changes first"
                   : journey.status === "draft"
                     ? "Mark it in review first"
                     : openNotes > 0
                       ? "Close every review note first"
-                      : undefined,
+                      : ownWork && journey.status === "in_review"
+                        ? OWN_WORK_HINT
+                        : undefined,
                 onSelect: () => {
                   setMenuOpen(false)
                   void changeStatus("approve")
                 },
               },
-              {
-                key: "download",
-                icon: Download,
-                title: "Download JSON",
-                description: "The Journey file, without publishing it",
-                disabled: busy || dirty || !publishable,
-                onSelect: () => {
-                  setMenuOpen(false)
-                  void exportJourney()
-                },
-              },
+              // Files leave the Studio through a publisher only.
+              ...(canPublish
+                ? [{
+                    key: "download",
+                    icon: Download,
+                    title: "Download JSON",
+                    description: "The Journey file, without publishing it",
+                    disabled: busy || dirty || !publishable,
+                    onSelect: () => {
+                      setMenuOpen(false)
+                      void exportJourney()
+                    },
+                  }]
+                : []),
               {
                 key: "versions",
                 icon: History,

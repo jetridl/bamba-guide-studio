@@ -1,7 +1,7 @@
 # ruff: noqa: F811
 from __future__ import annotations
 
-from test_guides import client, load_example, approve  # noqa: F401
+from test_guides import APPROVER, WRITER, approve, client, load_example  # noqa: F401
 
 from app.services.json_schema import validate_json_schema
 
@@ -307,8 +307,8 @@ def test_journey_approval_needs_the_in_review_step(client):
     refused = client.post(f'{path}/approve')
 
     assert refused.status_code == 409 and 'Mark the Journey in review first' in refused.json()['detail']
-    assert client.post(f'{path}/mark-in-review').json()['status'] == 'in_review'
-    assert client.post(f'{path}/approve').json()['status'] == 'approved'
+    assert client.post(f'{path}/mark-in-review', headers=WRITER).json()['status'] == 'in_review'
+    assert client.post(f'{path}/approve', headers=APPROVER).json()['status'] == 'approved'
 
 
 def _approved_journey(client):
@@ -325,16 +325,16 @@ def test_journey_notes_follow_the_guide_rules(client):
 
     note = client.post(f'{path}/review-comments', json={
         'targetType': 'poem', 'targetId': poem_id, 'severity': 'suggestion', 'category': 'tone',
-        'comment': 'This note reads a little dry.', 'reviewer': 'Ana'})
+        'comment': 'This note reads a little dry.'}, headers={'X-Studio-Dev-User': 'ana@test'})
 
     assert note.status_code == 200, note.text
     assert (note.json()['targetId'], note.json()['reviewer'], note.json()['status']) == (poem_id, 'Ana', 'open')
     # A new note sends the approved Journey back to review, and blocks approval until closed.
     assert client.get(path).json()['status'] == 'in_review'
-    refused = client.post(f'{path}/approve')
+    refused = client.post(f'{path}/approve', headers=APPROVER)
     assert refused.status_code == 409 and '1 note is still open' in refused.json()['detail']
     client.patch(f"/api/journey-review-comments/{note.json()['id']}", json={'status': 'dismissed'})
-    assert client.post(f'{path}/approve').json()['status'] == 'approved'
+    assert client.post(f'{path}/approve', headers=APPROVER).json()['status'] == 'approved'
     # Reopening the note does the same.
     client.patch(f"/api/journey-review-comments/{note.json()['id']}", json={'status': 'open'})
     assert client.get(path).json()['status'] == 'in_review'

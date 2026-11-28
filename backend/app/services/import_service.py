@@ -35,6 +35,8 @@ def import_guide(db: Session, payload: dict[str, Any]) -> dict[str, Any]:
         db.flush()
     _fill_guide(db, guide, poem, payload)
     guide.status = "draft"
+    # The file's words come from outside the Studio: no Studio user has worked on them yet.
+    guide.contributors_json, guide.submitted_by, guide.approved_by = [], None, None
     db.commit()
     db.refresh(guide)
     return guide_to_dict(guide)

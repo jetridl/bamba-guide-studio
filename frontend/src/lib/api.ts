@@ -5,7 +5,10 @@ import type {
   GuideVersionSummary,
   PublishResult,
   RefreshResult,
+  ActivityEntry,
+  NewGuide,
   NewReviewNote,
+  StudioUser,
   ReviewComment,
   ValidationResult,
 } from "@/lib/types"
@@ -16,7 +19,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api"
 
 /** Said in plain words, because a phone on hotel Wi-Fi sees this often. */
 export const UNREACHABLE =
-  "Could not reach the Studio. Check that it is running, and that this device is on the same network."
+  "Could not reach the Studio. Check your connection. If the Studio has been open a long time, reload the page to sign in again."
 
 /** Turn a FastAPI error body into one readable message. */
 async function errorFromResponse(response: Response): Promise<string> {
@@ -27,6 +30,7 @@ async function errorFromResponse(response: Response): Promise<string> {
   } catch {
     detail = undefined
   }
+  if (response.status === 401) return "Your sign-in has ended. Reload the page to sign in again."
   if (typeof detail === "string") return detail
   if (detail && typeof detail === "object") {
     const { message, issues, errors } = detail as {
@@ -71,6 +75,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  createGuide: (guide: NewGuide) =>
+    request<GuideDetail>("/guides/new", { method: "POST", body: JSON.stringify(guide) }),
+  listUsers: () => request<StudioUser[]>("/users"),
+  addUser: (user: { email: string; name?: string; role: string }) =>
+    request<StudioUser>("/users", { method: "POST", body: JSON.stringify(user) }),
+  updateUser: (id: string, changes: { name?: string; role?: string; active?: boolean }) =>
+    request<StudioUser>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(changes) }),
+  activity: (filter: { objectType?: string; objectId?: string; limit?: number } = {}) => {
+    const params = new URLSearchParams()
+    if (filter.objectType) params.set("objectType", filter.objectType)
+    if (filter.objectId) params.set("objectId", filter.objectId)
+    if (filter.limit) params.set("limit", String(filter.limit))
+    const query = params.toString()
+    return request<ActivityEntry[]>(`/activity${query ? `?${query}` : ""}`)
+  },
   contentSync: () => request<ContentSyncStatus>("/content-sync"),
   listGuides: () => request<GuideSummary[]>("/guides"),
   refreshGuides: () => request<RefreshResult>("/guides/refresh", { method: "POST" }),

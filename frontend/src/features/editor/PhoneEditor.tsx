@@ -6,6 +6,7 @@ import { ActionButton, IconButton } from "@/components/bamba/Button"
 import { Segmented } from "@/components/bamba/Segmented"
 import { ListRow, ListSurface, SectionHeading } from "@/components/bamba/Surface"
 import { CountBadge, GuideStatusPill, NotPublishedPill, Pill, StateDot } from "@/components/bamba/pills"
+import { OWN_WORK_HINT } from "@/components/AttributionLine"
 import { PageForm } from "@/features/editor/components/PageForm"
 import { PagePreview } from "@/features/editor/components/PagePreview"
 import { ReadinessStrip } from "@/features/editor/components/Readiness"
@@ -22,6 +23,7 @@ import {
   pageLabel,
   versionName,
 } from "@/features/editor/guideHelpers"
+import { useAuth } from "@/lib/auth"
 import type { GuideEditorState } from "@/features/editor/useGuideEditor"
 import type { GuideDetail, ReviewComment } from "@/lib/types"
 
@@ -133,7 +135,9 @@ function GuideOverview({
   const approved = guide.status === "approved" || guide.status === "exported"
   // A draft goes into review first; a second editor approves it there.
   const drafting = !approved && guide.status !== "in_review"
-  const blocked = approved ? !editor.ready : drafting ? false : !editor.canApprove
+  const { canPublish } = useAuth()
+  // Someone who cannot publish still opens the sheet to see where the guide stands.
+  const blocked = approved ? canPublish && !editor.ready : drafting ? false : !editor.canApprove
 
   return (
     <div className="min-h-dvh bg-linear-to-b from-bamba-bg-top to-bamba-bg pb-36 text-bamba-ink">
@@ -209,13 +213,15 @@ function GuideOverview({
           disabled={blocked || editor.readOnly}
           onClick={drafting ? editor.markInReview : onOpenPublish}
         >
-          {approved ? "Publish" : drafting ? "Mark in review" : "Approve"}
+          {approved ? (canPublish ? "Publish" : "Approved") : drafting ? "Mark in review" : "Approve"}
         </ActionButton>
         {blocked ? (
           <p className="mt-2 text-center text-[13px] text-bamba-hint">
             {editor.readOnly
               ? "This is a saved version. Open the latest to edit."
-              : `Settle ${editor.checks.filter((check) => !check.ok && check.key !== "approved").length} open ${
+              : !approved && guide.youWorkedOnThis
+                ? OWN_WORK_HINT
+                : `Settle ${editor.checks.filter((check) => !check.ok && check.key !== "approved").length} open ${
                   editor.checks.filter((check) => !check.ok && check.key !== "approved").length === 1 ? "check" : "checks"
                 } first.`}
           </p>

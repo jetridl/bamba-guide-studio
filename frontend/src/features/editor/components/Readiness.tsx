@@ -1,9 +1,11 @@
 import { Check, ChevronRight, Circle } from "lucide-react"
 
+import { AttributionLine, OWN_WORK_HINT } from "@/components/AttributionLine"
 import { ActionButton } from "@/components/bamba/Button"
 import { Sheet } from "@/components/bamba/Sheet"
 import { ListSurface } from "@/components/bamba/Surface"
 import { isPublished, type ReadinessCheck } from "@/features/editor/guideHelpers"
+import { useAuth } from "@/lib/auth"
 import type { GuideDetail } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -117,6 +119,7 @@ export function PublishSheet({
   const approved = guide.status === "approved" || guide.status === "exported"
   const left = unsettled(checks).length
   const published = isPublished(guide)
+  const { canPublish } = useAuth()
   return (
     <Sheet
       open={open}
@@ -131,6 +134,8 @@ export function PublishSheet({
       }
     >
       <ReadinessList checks={checks} />
+
+      <AttributionLine item={guide} className="mt-3 text-[13px] leading-relaxed text-bamba-muted" />
 
       {warnings > 0 ? (
         <p className="mt-3 text-[13px] text-bamba-hint">
@@ -166,18 +171,27 @@ export function PublishSheet({
             Mark the guide in review from the actions menu. A second editor then approves it.
           </p>
         ) : null}
+        {!approved && guide.status === "in_review" && guide.youWorkedOnThis ? (
+          <p className="text-center text-[13px] leading-relaxed text-bamba-hint">{OWN_WORK_HINT}</p>
+        ) : null}
         {!approved ? (
           <ActionButton variant="primary" size="pinned" disabled={!canApprove || readOnly} onClick={onApprove}>
             Approve
           </ActionButton>
         ) : null}
-        <ActionButton variant="primary" size="pinned" disabled={!ready || readOnly || published} onClick={onPublish}>
-          {published ? "Published" : "Publish"}
-        </ActionButton>
+        {canPublish ? (
+          <ActionButton variant="primary" size="pinned" disabled={!ready || readOnly || published} onClick={onPublish}>
+            {published ? "Published" : "Publish"}
+          </ActionButton>
+        ) : (
+          <p className="text-center text-[13px] leading-relaxed text-bamba-hint">
+            A publisher looks over approved guides and publishes them.
+          </p>
+        )}
       </div>
 
       <p className="mt-3 text-center text-[13px] leading-relaxed text-bamba-hint">
-        The file lands on the Studio machine. Commit and push from the MacBook to reach the app.
+        Publish saves the file on the Studio server and sends it to the app's content by itself.
       </p>
     </Sheet>
   )

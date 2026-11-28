@@ -253,7 +253,8 @@ export function useGuideEditor(guideId: string) {
   const ready = checks.length > 0 && checks.every((check) => check.ok)
   // One editor writes and marks the guide in review; a second editor approves it.
   const canApprove = Boolean(
-    guide && !readOnly && guide.status === "in_review" &&
+    // ...and never the person who wrote this version or handed it over.
+    guide && !readOnly && guide.status === "in_review" && !guide.youWorkedOnThis &&
       checks.filter((check) => check.key !== "approved").every((check) => check.ok),
   )
 

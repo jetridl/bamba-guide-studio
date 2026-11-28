@@ -81,6 +81,7 @@ export type GuideDetail = {
   nextFreeVersion?: number
   // Published or saved, so it never changes: the next edit starts nextFreeVersion.
   versionFixed?: boolean
+} & Attribution & {
   status: GuideStatus
   metadata: Record<string, unknown>
   poem: {
@@ -185,3 +186,43 @@ export type NewReviewNote = {
   comment: string
   reviewer?: string
 }
+
+/** Someone in the Studio, as a guide or Journey names them. */
+export type Person = { email: string; name: string }
+
+/** Who worked on the current version. Whoever changed it or marked it in review does not approve it. */
+export type Attribution = {
+  contributors?: Person[]
+  submittedBy?: Person | null
+  approvedBy?: Person | null
+  publishedBy?: Person | null
+  // The signed-in user changed this version or marked it in review.
+  youWorkedOnThis?: boolean
+}
+
+export type StudioUser = {
+  id: string
+  email: string
+  name: string
+  role: "editor" | "publisher" | "admin" | null
+  active: boolean
+  // Always an admin, set on the server (STUDIO_ADMIN_EMAILS).
+  locked: boolean
+  createdAt?: string | null
+  lastSeenAt?: string | null
+  addedBy?: string | null
+}
+
+export type ActivityEntry = {
+  id: string
+  at: string | null
+  actorEmail: string
+  actorName: string
+  action: string
+  objectType: string
+  objectId: string | null
+  objectLabel: string
+  detail: Record<string, unknown>
+}
+
+export type NewGuide = { title: string; author: string; year?: number | null; text: string }

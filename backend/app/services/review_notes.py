@@ -24,6 +24,12 @@ STUDIO_REVIEWER = "Studio editor"
 
 
 def reviewer_name(name: str | None) -> str:
+    """The signed-in user's name signs a note; a name sent with it counts only when nobody is signed in."""
+    from app.core.auth import current_user
+
+    user = current_user()
+    if user is not None:
+        return user.name
     return (name or "").strip() or STUDIO_REVIEWER
 
 

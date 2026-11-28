@@ -6,6 +6,7 @@ import { ActionButton, IconButton } from "@/components/bamba/Button"
 import { Segmented } from "@/components/bamba/Segmented"
 import { Sheet } from "@/components/bamba/Sheet"
 import { CountBadge, GuideStatusPill, NotPublishedPill, Pill } from "@/components/bamba/pills"
+import { OWN_WORK_HINT } from "@/components/AttributionLine"
 import { DailyChunksForm } from "@/features/editor/components/DailyChunksForm"
 import { PageForm } from "@/features/editor/components/PageForm"
 import { PagePreview } from "@/features/editor/components/PagePreview"
@@ -23,6 +24,7 @@ import {
   openCommentsForPage,
   versionName,
 } from "@/features/editor/guideHelpers"
+import { useAuth } from "@/lib/auth"
 import type { GuideEditorState } from "@/features/editor/useGuideEditor"
 import { THREE_PANE_QUERY, useMediaQuery } from "@/lib/useMediaQuery"
 import type { GuideDetail } from "@/lib/types"
@@ -57,6 +59,7 @@ export function DesktopEditor({
   const openCount = openCommentsForPage(editor.comments, guide, selected?.page ?? null).length
   const currentVersion = editor.versions.find((version) => version.id === guide.id)
   const approved = guide.status === "approved" || guide.status === "exported"
+  const { canPublish } = useAuth()
   const unsettled = editor.checks.filter((check) => !check.ok).length
 
   const rail = (
@@ -141,11 +144,24 @@ export function DesktopEditor({
           {editor.checks.length - unsettled} of {editor.checks.length} checks
         </button>
         {approved ? (
-          <ActionButton variant="primary" size="compact" disabled={!editor.ready || editor.readOnly} onClick={onOpenPublish}>
-            Publish
-          </ActionButton>
+          canPublish ? (
+            <ActionButton variant="primary" size="compact" disabled={!editor.ready || editor.readOnly} onClick={onOpenPublish}>
+              Publish
+            </ActionButton>
+          ) : (
+            // A publisher looks over approved guides and publishes them.
+            <ActionButton size="compact" onClick={onOpenPublish}>
+              Approved
+            </ActionButton>
+          )
         ) : guide.status === "in_review" ? (
-          <ActionButton variant="primary" size="compact" disabled={!editor.canApprove} onClick={onOpenPublish}>
+          <ActionButton
+            variant="primary"
+            size="compact"
+            disabled={!editor.canApprove}
+            title={guide.youWorkedOnThis ? OWN_WORK_HINT : undefined}
+            onClick={onOpenPublish}
+          >
             Approve
           </ActionButton>
         ) : (

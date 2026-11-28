@@ -5,8 +5,13 @@ It builds off-server and automates the backup, transfer, restart and verificatio
 steps below. The manual procedure remains available for bootstrap and recovery.
 
 This implements deployment steps 10–12 for the AMD64 `bamba-studio` VPS.
+
+Sign-in: the backend checks each request's Cloudflare Access token and gives each
+person a Studio role. It needs `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and
+`STUDIO_ADMIN_EMAILS` in `.env`; see [sign-in and roles](authorisation.md).
+
 Build on the Mac; the 1 GB server only loads and runs images. Cloudflare Access
-and Tunnel are configured afterwards. The app has no accounts: protect the
+and Tunnel are configured afterwards. Access is the only sign-in: protect the
 entire `studio.bambapoetry.app` hostname, including `/api/*`, with Access before
 making it available publicly.
 

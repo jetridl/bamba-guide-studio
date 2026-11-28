@@ -7,6 +7,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session, selectinload
 
+from app.core.auth import add_contributor, check_second_editor, current_email, start_attribution
 from app.models import Guide, GuidePage, GuideReview, GuideSession, Poem, PoemChunk
 from app.schemas.api import GuidePatch, PagePatch, ReorderPayload, SessionPatch
 from app.services.page_types import derive_round_type
@@ -39,10 +40,15 @@ APPROVED_STATUSES = {"approved", "exported"}
 ASSIGNABLE_STATUSES = {"draft", "in_review"}
 
 
+def guide_label(guide: Guide) -> str:
+    return guide.poem.title if guide.poem is not None else guide.title
+
+
 def back_to_review(guide: Guide) -> None:
     """Send an approved working copy back to the approval queue (a new note, for example)."""
     if guide.version == 0 and guide.status in APPROVED_STATUSES:
         guide.status = "in_review"
+        guide.approved_by = None
 
 
 def mark_edited(guide: Guide) -> None:
@@ -53,13 +59,24 @@ def mark_edited(guide: Guide) -> None:
     """
     from app.services.guide_versions import start_next_version
 
+    from app.services.activity import record
+
     if guide.version != 0:
         return
     db = object_session(guide)
+    before = guide.content_version
     if db is not None:
         start_next_version(db, guide)
+    if guide.content_version != before:
+        # A new version: only the person who started it has worked on it.
+        start_attribution(guide)
+    else:
+        add_contributor(guide)
     if guide.status in APPROVED_STATUSES:
         guide.status = "in_review"
+        guide.approved_by = None
+    if db is not None:
+        record(db, "edited", "guide", guide.id, guide_label(guide), {"version": guide.content_version}, commit=False)
 
 
 def get_guide_or_404(db: Session, guide_id: uuid.UUID) -> Guide:
@@ -141,8 +158,12 @@ def mark_in_review(db: Session, guide: Guide) -> dict[str, Any]:
             status_code=status.HTTP_409_CONFLICT,
             detail="This version is published and never changes. Edit the guide to start the next version.",
         )
+    from app.services.activity import record
+
     guide.status = "in_review"
+    guide.submitted_by = current_email()
     db.commit()
+    record(db, "marked_in_review", "guide", guide.id, guide_label(guide), {"version": guide.content_version})
     db.refresh(guide)
     return guide_to_dict(guide)
 
@@ -165,6 +186,7 @@ def approve_guide(db: Session, guide: Guide, *, from_file: bool = False) -> dict
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Mark the guide in review first. A second editor approves what the writer hands over.",
             )
+        check_second_editor(guide.contributors_json, guide.submitted_by, "guide")
         from app.services.review_notes import require_notes_closed
 
         require_notes_closed(
@@ -176,11 +198,15 @@ def approve_guide(db: Session, guide: Guide, *, from_file: bool = False) -> dict
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"message": "Guide has blocking issues.", "issues": blocking})
     guide.status = "approved"
     if not from_file:
+        from app.services.activity import record
         from app.services.publish_service import matches_published
 
+        guide.approved_by = current_email()
         if matches_published(guide):
             # Re-approved after a note, with no edit: exports/ holds exactly this version.
             guide.status = "exported"
+        record(db, "approved", "guide", guide.id, guide_label(guide), {"version": guide.content_version},
+               commit=False)
     db.commit()
     db.refresh(guide)
     return guide_to_dict(guide)
@@ -222,6 +248,8 @@ def restore_latest_from_version(db: Session, guide: Guide) -> dict[str, Any]:
         latest.content_version = next_free_version(db, latest, highest)
         # A new version: approval covers one version, so it waits in review.
         latest.status = "in_review"
+        # Whoever brings an old version back has chosen its words: someone else approves it.
+        start_attribution(latest)
     db.commit()
     db.refresh(latest)
     return guide_to_dict(latest)
@@ -240,6 +268,8 @@ def copy_guide_contents(db: Session, source: Guide, target: Guide) -> None:
     target.status = source.status
     target.metadata_json = dict(source.metadata_json or {})
     target.import_snapshot_json = source.import_snapshot_json
+    # The copied content has its own history; nobody here has worked on it yet.
+    start_attribution(target, with_current_user=False)
 
     for session in sorted(source.sessions, key=lambda item: item.order_index):
         saved_session = GuideSession(

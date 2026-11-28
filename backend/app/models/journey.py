@@ -26,6 +26,11 @@ class Journey(Base, TimestampMixin):
     closing_json: Mapped[list[str]] = mapped_column(json_type, default=list, nullable=False)
     # {"path": "<file name beside journey.json>", "alt": "<screen reader text>"}, or None.
     cover_image_json: Mapped[dict[str, str] | None] = mapped_column(json_type, nullable=True)
+    # Who worked on the current version, by email (see Guide): for the second-editor rule.
+    contributors_json: Mapped[list[str]] = mapped_column(json_type, default=list, nullable=False)
+    submitted_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    published_by: Mapped[str | None] = mapped_column(String, nullable=True)
     poems: Mapped[list[JourneyPoem]] = relationship(
         back_populates="journey", cascade="all, delete-orphan", order_by="JourneyPoem.order_index"
     )

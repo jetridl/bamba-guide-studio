@@ -25,6 +25,10 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bamba}:${POSTGRES_PASSWORD:-bamba}@postgres:5432/${POSTGRES_DB:-bamba_guide_studio}
+      # Local/LAN use has no Cloudflare in front: sign-in is not checked, and everyone is DEV_USER_EMAIL.
+      # Never use this on a machine others can reach. Production (compose.prod.yml) uses Cloudflare Access.
+      AUTH_MODE: ${AUTH_MODE:-dev}
+      DEV_USER_EMAIL: ${DEV_USER_EMAIL:-admin@localhost}
     # Publish writes into the bind mounts below, so run as the owner of this checkout.
     # Docker Desktop on macOS maps any user; on Linux set STUDIO_UID/STUDIO_GID to `id -u`/`id -g`.
     user: "${STUDIO_UID:-1000}:${STUDIO_GID:-1000}"

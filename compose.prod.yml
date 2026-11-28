@@ -43,6 +43,13 @@ services:
       CORS_ORIGINS: ""
       # Only nginx reaches this API on the private network; no host port.
       FORWARDED_ALLOW_IPS: "*"
+      # Sign-in: the backend checks every request's Cloudflare Access token. It refuses to
+      # start without these (Cloudflare Zero Trust > Access > Applications > the Studio app).
+      AUTH_MODE: cloudflare
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:?Set CF_ACCESS_TEAM_DOMAIN, e.g. bamba.cloudflareaccess.com}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:?Set CF_ACCESS_AUD to the Access application's AUD tag}
+      # Always admins, so the Studio can never lock them out. Comma-separated.
+      STUDIO_ADMIN_EMAILS: ${STUDIO_ADMIN_EMAILS:?Set STUDIO_ADMIN_EMAILS to your own email}
       CONTENT_SYNC_ENABLED: ${CONTENT_SYNC_ENABLED:-false}
       CONTENT_REPOSITORY: git@github.com:jetridl/bamba-content.git
       CONTENT_BRANCH: main

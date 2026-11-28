@@ -36,7 +36,24 @@ class Settings(BaseSettings):
     content_git_name: str = "Bamba Studio"
     content_git_email: str = "studio@bambapoetry.app"
 
+    # Sign-in. "cloudflare": every /api request carries a Cloudflare Access token,
+    # checked against the team's keys and the Access application's AUD tag.
+    # "dev": no Cloudflare, for a laptop and the tests; never on the server.
+    auth_mode: str = "cloudflare"
+    # The Zero Trust team domain, for example bamba.cloudflareaccess.com.
+    cf_access_team_domain: str = ""
+    # The Access application's Application Audience (AUD) tag.
+    cf_access_aud: str = ""
+    # Comma-separated emails that are always admins, so the Studio can never lock them out.
+    studio_admin_emails: str = ""
+    # In dev mode, the signed-in admin. A request may name another user with X-Studio-Dev-User.
+    dev_user_email: str = "admin@localhost"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def admin_emails(self) -> set[str]:
+        return {email.strip().lower() for email in self.studio_admin_emails.split(",") if email.strip()}
 
     @property
     def database_connection_url(self) -> URL | str:

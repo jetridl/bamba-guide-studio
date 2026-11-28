@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
-import { FileJson, MoreHorizontal, RefreshCw } from "lucide-react"
+import { FileJson, MoreHorizontal, Plus, RefreshCw } from "lucide-react"
 
 import { PageTitle, StudioShell } from "@/components/StudioShell"
 import { ActionList } from "@/components/bamba/ActionList"
@@ -12,6 +12,7 @@ import { Sheet } from "@/components/bamba/Sheet"
 import { ListRow, ListSurface } from "@/components/bamba/Surface"
 import { GuideStatusPill, Pill, StateDot, statusLabel, statusTone } from "@/components/bamba/pills"
 import { api } from "@/lib/api"
+import { useAuth } from "@/lib/auth"
 import type { GuideStatus, GuideSummary } from "@/lib/types"
 
 type Filter = "all" | GuideStatus
@@ -28,6 +29,7 @@ export function GuideListPage() {
   const [guides, setGuides] = useState<GuideSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { canPublish } = useAuth()
   const [refreshing, setRefreshing] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>("all")
@@ -84,14 +86,24 @@ export function GuideListPage() {
       actions={
         <>
           <div className="hidden items-center gap-2 md:flex">
-            <ActionButton size="compact" disabled={refreshing} onClick={() => void refresh()}>
-              <RefreshCw className={refreshing ? "animate-spin" : undefined} />
-              {refreshing ? "Checking" : "Refresh"}
-            </ActionButton>
+            {canPublish ? (
+              <>
+                <ActionButton size="compact" disabled={refreshing} onClick={() => void refresh()}>
+                  <RefreshCw className={refreshing ? "animate-spin" : undefined} />
+                  {refreshing ? "Checking" : "Refresh"}
+                </ActionButton>
+                <ActionButton size="compact" asChild>
+                  <Link to="/guides/import">
+                    <FileJson />
+                    Import
+                  </Link>
+                </ActionButton>
+              </>
+            ) : null}
             <ActionButton size="compact" variant="primary" asChild>
-              <Link to="/guides/import">
-                <FileJson />
-                Import guide
+              <Link to="/guides/new">
+                <Plus />
+                New guide
               </Link>
             </ActionButton>
           </div>
@@ -135,12 +147,12 @@ export function GuideListPage() {
             <div className="px-5 py-8 text-center">
               <h2 className="font-heading text-2xl font-semibold">Nothing here yet</h2>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-bamba-muted">
-                Import a draft guided-plan JSON file to begin editing.
+                Start a guide from a poem's text.
               </p>
               <ActionButton variant="primary" className="mt-5" asChild>
-                <Link to="/guides/import">
-                  <FileJson />
-                  Import JSON
+                <Link to="/guides/new">
+                  <Plus />
+                  New guide
                 </Link>
               </ActionButton>
             </div>
@@ -187,19 +199,31 @@ export function GuideListPage() {
         <ActionList
           items={[
             {
-              key: "refresh",
-              icon: RefreshCw,
-              title: refreshing ? "Checking" : "Refresh",
-              description: "Look in guides/json for new drafts",
-              onSelect: () => void refresh(),
+              key: "new",
+              icon: Plus,
+              title: "New guide",
+              description: "Start a guide from a poem's text",
+              to: "/guides/new",
             },
-            {
-              key: "import",
-              icon: FileJson,
-              title: "Import guide",
-              description: "Paste or pick a guided-plan JSON file",
-              to: "/guides/import",
-            },
+            // Files come in through a publisher only.
+            ...(canPublish
+              ? [
+                  {
+                    key: "refresh",
+                    icon: RefreshCw,
+                    title: refreshing ? "Checking" : "Refresh",
+                    description: "Look in guides/json for new drafts and versions",
+                    onSelect: () => void refresh(),
+                  },
+                  {
+                    key: "import",
+                    icon: FileJson,
+                    title: "Import guide",
+                    description: "Paste or pick a guided-plan JSON file",
+                    to: "/guides/import",
+                  },
+                ]
+              : []),
           ]}
         />
       </Sheet>

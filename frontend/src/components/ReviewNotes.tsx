@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { ActionButton } from "@/components/bamba/Button"
-import { Field, inputClass, textareaClass } from "@/components/bamba/Field"
+import { Field, textareaClass } from "@/components/bamba/Field"
 import { SeverityPill } from "@/components/bamba/pills"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { NewReviewNote, ReviewComment } from "@/lib/types"
@@ -38,24 +38,6 @@ const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((item) => [item.value, 
 
 /** What a note can be about: the whole guide or Journey, a page, a poem. */
 export type NoteTarget = { key: string; label: string; targetType: string; targetId?: string | null }
-
-const NAME_KEY = "bamba.reviewerName"
-
-function rememberedName(): string {
-  try {
-    return window.localStorage.getItem(NAME_KEY) ?? ""
-  } catch {
-    return ""
-  }
-}
-
-function rememberName(name: string) {
-  try {
-    window.localStorage.setItem(NAME_KEY, name)
-  } catch {
-    // Private windows may refuse storage; the name is only a convenience.
-  }
-}
 
 function formatDate(value?: string | null) {
   if (!value) return null
@@ -170,7 +152,6 @@ function NoteComposer({
   const [severity, setSeverity] = useState<ReviewComment["severity"]>("note")
   const [category, setCategory] = useState("copy")
   const [text, setText] = useState("")
-  const [name, setName] = useState(rememberedName)
   const [sending, setSending] = useState(false)
   // The page or poem in view can change while the form is open.
   const target = targets.find((item) => item.key === targetKey) ?? targets[0]
@@ -186,14 +167,13 @@ function NoteComposer({
   const submit = async () => {
     if (!text.trim()) return
     setSending(true)
-    rememberName(name.trim())
+    // The Studio signs the note with the signed-in user's name.
     const result = await onAdd({
       targetType: target.targetType,
       targetId: target.targetId ?? null,
       severity,
       category,
       comment: text.trim(),
-      reviewer: name.trim() || undefined,
     })
     setSending(false)
     if (result !== false) {
@@ -260,9 +240,6 @@ function NoteComposer({
           placeholder="What should change, and why?"
           onChange={(event) => setText(event.target.value)}
         />
-      </Field>
-      <Field label="Your name" hint="Shown on the note. This browser remembers it.">
-        <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="primary" size="compact" disabled={sending || !text.trim()} onClick={() => void submit()}>

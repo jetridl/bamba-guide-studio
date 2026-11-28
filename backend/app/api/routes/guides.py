@@ -8,9 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.auth import add_contributor, require_publisher
 from app.core.config import settings
 from app.core.database import get_db
-from app.models import Guide, GuidePage, GuideSession
+from app.models import Guide, GuidePage, GuideSession, Poem
 from app.schemas.api import GuidePatch, PagePatch, ReorderPayload, SessionPatch
 from app.services.guide_service import (
     approve_guide,
@@ -19,6 +20,7 @@ from app.services.guide_service import (
     get_guide_or_404,
     get_page_or_404,
     get_session_or_404,
+    guide_label,
     guide_query,
     list_guide_versions,
     mark_edited,
@@ -31,6 +33,8 @@ from app.services.guide_service import (
     restore_latest_from_version,
     save_guide_version,
 )
+from app.services.activity import record
+from app.services.new_guide import NewGuideInput, build_payload
 from app.services.publish_service import published_versions
 from app.services.published_guides import load_guide_folder
 from app.services.serialization import guide_group_summary_to_dict, guide_to_dict, guide_version_to_dict
@@ -56,10 +60,32 @@ def list_guides(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     return sorted(summaries, key=lambda item: item["updatedAt"] or "", reverse=True)
 
 
-@router.post("/guides/refresh")
+@router.post("/guides/new")
+def create_guide(payload: NewGuideInput, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Start a guide from a poem's text. Any editor may; only a publisher imports files."""
+    from app.services.import_service import import_guide
+
+    if db.scalar(select(Guide.id).join(Guide.poem).where(
+            Poem.title == payload.title.strip(), Poem.author == payload.author.strip())) is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail=f"The Studio already has a guide for {payload.title.strip()} "
+                                   f"by {payload.author.strip()}.")
+    result = import_guide(db, build_payload(db, payload))
+    guide = get_guide_or_404(db, uuid.UUID(result["id"]))
+    # The person who starts a guide has written it: someone else approves it.
+    add_contributor(guide)
+    db.commit()
+    record(db, "created", "guide", guide.id, guide_label(guide))
+    return guide_to_dict(guide)
+
+
+@router.post("/guides/refresh", dependencies=[Depends(require_publisher)])
 def refresh_guides(db: Session = Depends(get_db)) -> dict[str, list[str]]:
     """Add guides from guides/json that Studio does not hold yet. Never overwrites Studio edits."""
-    return asdict(load_guide_folder(db, settings.guides_dir))
+    report = load_guide_folder(db, settings.guides_dir)
+    record(db, "refreshed", "guides", None, "guides/json",
+           {"loaded": report.loaded, "failed": report.failed})
+    return asdict(report)
 
 
 @router.get("/guides/{guide_id}")
@@ -77,11 +103,14 @@ def update_guide(guide_id: uuid.UUID, payload: GuidePatch, db: Session = Depends
     return patch_guide(db, get_guide_or_404(db, guide_id), payload)
 
 
-@router.delete("/guides/{guide_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/guides/{guide_id}", status_code=status.HTTP_204_NO_CONTENT,
+               dependencies=[Depends(require_publisher)])
 def delete_guide(guide_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
     guide = get_guide_or_404(db, guide_id)
+    label = guide_label(guide)
     db.delete(guide)
     db.commit()
+    record(db, "deleted", "guide", guide_id, label)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -97,12 +126,19 @@ def approve(guide_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, Any
 
 @router.post("/guides/{guide_id}/save-version")
 def save_version(guide_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return save_guide_version(db, get_guide_or_404(db, guide_id))
+    result = save_guide_version(db, get_guide_or_404(db, guide_id))
+    record(db, "saved_version", "guide", guide_id, result["poem"]["title"], {"version": result["contentVersion"]})
+    return result
 
 
-@router.post("/guides/{guide_id}/restore-latest")
+@router.post("/guides/{guide_id}/restore-latest", dependencies=[Depends(require_publisher)])
 def restore_latest(guide_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return restore_latest_from_version(db, get_guide_or_404(db, guide_id))
+    source = get_guide_or_404(db, guide_id)
+    from_version = source.version
+    result = restore_latest_from_version(db, source)
+    record(db, "restored_version", "guide", result["id"], result["poem"]["title"],
+           {"from": from_version, "version": result["contentVersion"]})
+    return result
 
 
 @router.post("/guides/{guide_id}/sessions")

@@ -9,6 +9,7 @@ import { THEME_LABELS, useTheme } from "@/lib/theme"
 import { formatVersionTimestamp, versionName } from "@/features/editor/guideHelpers"
 import type { GuideDetail, GuideVersionSummary } from "@/lib/types"
 import { statusLabel } from "@/components/bamba/pills"
+import { useAuth } from "@/lib/auth"
 
 /**
  * Everything the header used to carry, as a Bamba actions menu:
@@ -38,6 +39,7 @@ export function GuideActionsSheet({
   const [view, setView] = useState<"menu" | "versions">("menu")
   const { choice, cycle } = useTheme()
   const isLatest = guide.version === 0
+  const { canPublish } = useAuth()
   // An edit drops the approval, so the file waits until the editor approves again.
   const approved = guide.status === "approved" || guide.status === "exported"
 
@@ -71,6 +73,8 @@ export function GuideActionsSheet({
           icon: Save,
           title: "Use as latest",
           description: "Edit this version. Studio keeps the latest copy as a version first",
+          disabled: !canPublish,
+          disabledHint: "A publisher brings back older versions",
           onSelect: () => {
             close()
             onRestoreLatest()
@@ -88,25 +92,30 @@ export function GuideActionsSheet({
         onMarkInReview()
       },
     },
-    {
-      key: "download",
-      icon: Download,
-      title: "Download JSON",
-      description: "The guide file, without publishing it",
-      disabled: !approved,
-      disabledHint: "Approve the guide before you download it",
-      onSelect: () => {
-        close()
-        onExport()
-      },
-    },
-    {
-      key: "import-review",
-      icon: FileJson,
-      title: "Import review",
-      description: "Load a review JSON file",
-      to: `/guides/${guide.id}/reviews/import`,
-    },
+    // Files leave and enter the Studio through a publisher only.
+    ...(canPublish
+      ? [
+          {
+            key: "download",
+            icon: Download,
+            title: "Download JSON",
+            description: "The guide file, without publishing it",
+            disabled: !approved,
+            disabledHint: "Approve the guide before you download it",
+            onSelect: () => {
+              close()
+              onExport()
+            },
+          },
+          {
+            key: "import-review",
+            icon: FileJson,
+            title: "Import review",
+            description: "Load a review JSON file",
+            to: `/guides/${guide.id}/reviews/import`,
+          },
+        ]
+      : []),
     {
       key: "theme",
       icon: SunMoon,

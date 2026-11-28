@@ -60,7 +60,7 @@ Do not replace this with Next.js, Prisma, or SQLite unless the user explicitly a
 
 - OpenAI API integration.
 - Backend guide generation.
-- User accounts.
+- Own user accounts or passwords. Sign-in is Cloudflare Access; the Studio keeps only roles (editor, publisher, admin) and an activity log. See `docs/authorisation.md`.
 - Cloud sync.
 - Collaboration.
 - Community features.

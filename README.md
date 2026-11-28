@@ -75,6 +75,7 @@ Settings (put them in a `.env` file next to `docker-compose.yml`, or set them in
 | `STUDIO_UID` / `STUDIO_GID` | `1000` / `1000` | User the backend runs as, so files it publishes belong to you. Docker Desktop on macOS ignores this. On Linux, set them to the output of `id -u` and `id -g`. |
 | `POSTGRES_PORT` | `5432` | Local development only (`docker-compose.dev.yml`): host port for Postgres, bound to `127.0.0.1`. Change it if 5432 is in use. |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `bamba` / `bamba` / `bamba_guide_studio` | Database credentials. Set a real password before you deploy anywhere shared. |
+| `AUTH_MODE` / `DEV_USER_EMAIL` | `dev` / `admin@localhost` | Local Compose does not check sign-in: everyone is `DEV_USER_EMAIL`, an admin. Never expose it to a network others use. |
 
 ## Hetzner production deployment
 
@@ -114,11 +115,14 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create a backend `.env` if needed:
+Create a backend `.env`. A laptop has no Cloudflare in front, so set `AUTH_MODE=dev`: the backend then treats every request as `DEV_USER_EMAIL`, an admin (without it, the backend refuses to start):
 
 ```text
 DATABASE_URL=postgresql+psycopg://bamba:bamba@localhost:5432/bamba_guide_studio
+AUTH_MODE=dev
 ```
+
+To try another role in dev mode, send the header `X-Studio-Dev-User: someone@example.com` (a new name starts as an editor). See [Users and roles](#users-and-roles).
 
 Run migrations:
 
@@ -149,6 +153,16 @@ Open:
 http://localhost:5173
 ```
 
+## Users and roles
+
+Cloudflare Access decides who can reach the Studio; the Studio gives each person a role:
+
+- **Editor:** starts guides in the Studio (**New guide**) and Journeys, edits, writes and closes review notes, marks work in review, and approves other people's work.
+- **Publisher:** also publishes, downloads JSON, imports guide or review files, uses **Refresh**, and brings back older versions. Only a publisher brings files into the Studio.
+- **Admin:** also adds people and sets their roles on **Users** (account menu, top right).
+
+Whoever changed a version or marked it in review cannot approve it: a second person does. **Activity** (account menu) shows who did what, and when. Setup, the server settings and dev mode are in [docs/authorisation.md](docs/authorisation.md).
+
 ## Editorial Workflow: guides
 
 A guide moves from a draft file to the app like this. `<slug>` is `<author-name>--<poem-title>`, for example `william-blake--the-tyger`.
@@ -170,7 +184,7 @@ Bamba app bundle
 ### A new guide
 
 1. Save the draft as `guides/json/<slug>.json`. Give `poem.id` the stable ID the app will use (for example `the_tyger`); it does not have to match the slug.
-2. Click **Refresh** on the guide list. Studio imports every new file in `guides/json/` as a draft. (Or open `/guides/import` and paste the JSON.) See [Versions](#versions) for files of a guide Studio already holds.
+2. Click **Refresh** on the guide list (publishers). Studio imports every new file in `guides/json/` as a draft. (Or open `/guides/import` and paste the JSON.) See [Versions](#versions) for files of a guide Studio already holds. Editors start a guide with **New guide** instead: title, poet, year and the poem's text; the Studio makes one chunk per stanza and a first session with the whole poem.
 3. Edit sessions and pages in `/guides/:guideId`. Page changes autosave. Every edit drops an approval the guide already had, so approve it again before you publish.
 4. Review notes. Anyone can write a note in the Studio: open a page's **Notes** tab and choose **Add a note**, about that page or the whole guide, with a kind (note, suggestion, warning, or blocking), a topic, and your name (the browser remembers it). A review file can also be imported from `/guides/:guideId/reviews/import`. Close each note with **Resolve** or **Dismiss**, or **Accept** a note that suggests new wording (Accept rewrites the text). **Reopen** brings a closed note back.
 5. Validate from the bottom bar. When the draft is ready, the writer clicks **Mark in review**. A second editor then approves it, once no blocking issues remain and every review note is closed (accepted, resolved or dismissed).

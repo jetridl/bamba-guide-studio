@@ -52,6 +52,14 @@ def published_version(journey: Journey) -> int | None:
     return version if isinstance(version, int) else None
 
 
+def _attribution(journey: Journey) -> dict[str, Any]:
+    from sqlalchemy.orm import object_session
+
+    from app.services.serialization import attribution
+
+    return attribution(object_session(journey), journey)
+
+
 def _version_state(journey: Journey) -> dict[str, Any]:
     """The number the next saved change moves a fixed version to, and whether it is fixed."""
     from sqlalchemy.orm import object_session
@@ -85,6 +93,7 @@ def detail(journey: Journey) -> dict[str, Any]:
             **{key: value for key, value in data["journey"].items() if key != "id"},
             "publishedVersion": published_version(journey),
             **_version_state(journey),
+            **_attribution(journey),
             "closing": journey.closing_json,
             "coverImage": journey.cover_image_json,
             "poems": [{**item, "title": row.poem.title, "author": row.poem.author}

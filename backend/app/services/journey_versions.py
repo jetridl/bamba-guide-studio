@@ -121,6 +121,10 @@ def apply_content(journey: Journey, data: dict[str, Any], poems: dict[str, Poem]
     journey.title, journey.subtitle, journey.curator = info["title"], info["subtitle"], info["curator"]
     journey.version = info["version"]
     journey.introduction_json = info["introduction"]
+    # The copied content has its own history; nobody here has worked on it yet.
+    from app.core.auth import start_attribution
+
+    start_attribution(journey, with_current_user=False)
     journey.closing_json = info.get("closing") or []
     journey.cover_image_json = {"path": cover["path"], "alt": cover["alt"]} if cover else None
     old = {item.poem.external_id: item for item in journey.poems}
@@ -200,6 +204,10 @@ def restore_version(db: Session, journey: Journey, number: int) -> None:
         journey.version = next_free_version(db, journey, highest)
         # A new version: approval covers one version, so it waits in review.
         journey.status = "in_review"
+        # Whoever brings an old version back has chosen its words: someone else approves it.
+        from app.core.auth import start_attribution
+
+        start_attribution(journey)
     elif row.status == "exported" and journey.status == "approved":
         journey.status = "exported"
     db.commit()

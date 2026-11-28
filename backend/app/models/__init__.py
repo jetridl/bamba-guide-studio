@@ -10,6 +10,8 @@ from app.models.guide import (
 )
 
 __all__ = [
+    "ActivityEntry",
+    "User",
     "Journey",
     "JourneyPoem",
     "JourneyReviewComment",
@@ -24,4 +26,5 @@ __all__ = [
     "PoemSection",
 ]
 
+from app.models.user import ActivityEntry, User  # noqa: E402
 from app.models.journey import Journey, JourneyPoem, JourneyReviewComment, JourneyVersion

@@ -86,10 +86,22 @@ def set_comment_status(db: Session, comment_id: uuid.UUID, status_value: str) ->
     if status_value == "open" and comment.status != "open":
         # A reopened note on an approved guide: it waits for approval again.
         back_to_review(comment.review.guide)
+    previous = comment.status
     comment.status = status_value
     db.commit()
+    if previous != status_value:
+        _log_note(db, "reopened_note" if status_value == "open" else f"{status_value}_note", comment)
     db.refresh(comment)
     return comment_to_dict(comment)
+
+
+def _log_note(db: Session, action: str, comment: GuideReviewComment) -> None:
+    from app.services.activity import record
+    from app.services.guide_service import guide_label
+
+    guide = comment.review.guide
+    record(db, action, "guide", guide.id, guide_label(guide),
+           {"note": comment.comment[:200], "severity": comment.severity})
 
 
 def add_note(db: Session, guide: Guide, note: ReviewNoteInput) -> dict[str, Any]:
@@ -131,6 +143,7 @@ def add_note(db: Session, guide: Guide, note: ReviewNoteInput) -> dict[str, Any]
     # A new note on an approved guide: it waits for approval again.
     back_to_review(guide)
     db.commit()
+    _log_note(db, "added_note", comment)
     db.refresh(comment)
     return comment_to_dict(comment)
 
@@ -148,6 +161,7 @@ def accept_comment(db: Session, comment_id: uuid.UUID) -> dict[str, Any]:
             mark_edited(target.session.guide)
     comment.status = "accepted"
     db.commit()
+    _log_note(db, "accepted_note", comment)
     db.refresh(comment)
     return comment_to_dict(comment)
 
