@@ -282,7 +282,9 @@ def test_refresh_with_missing_folder_adds_nothing(client, tmp_path, monkeypatch)
 
     monkeypatch.setattr(settings, 'journeys_dir', tmp_path / 'absent')
     monkeypatch.setattr(settings, 'published_journeys_dir', tmp_path / 'absent')
-    assert client.post('/api/journeys/refresh').json() == {'loaded': [], 'skipped': [], 'failed': [], 'problems': []}
+    assert client.post('/api/journeys/refresh').json() == {
+        'loaded': [], 'skipped': [], 'failed': [], 'problems': [], 'sourceRevision': None,
+    }
 
 
 def test_a_change_keeps_a_draft_or_a_journey_in_review(client):

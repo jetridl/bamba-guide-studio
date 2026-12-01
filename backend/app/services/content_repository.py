@@ -116,17 +116,17 @@ def _export_files() -> dict[str, Path]:
     return files
 
 
-def _sync() -> str:
-    files = _export_files()
+def repository_checkout(name: str = "checkout", *, allow_empty: bool = False) -> Path:
+    """Fetch main into a marked disposable cache. Caller must hold publication_lock."""
     state_dir = settings.content_sync_dir
     state_dir.mkdir(parents=True, exist_ok=True)
-    checkout = state_dir / "checkout"
-    marker = state_dir / "publisher-owned"
+    checkout = state_dir / name
+    marker = state_dir / ("publisher-owned" if name == "checkout" else f"{name}-owned")
     if checkout.exists() and not marker.is_file():
         raise ValueError("Publisher cache is not marked disposable; refusing to change it.")
     if not checkout.exists():
         checkout.mkdir()
-        marker.write_text("Disposable content publisher checkout. Not editorial storage.\n")
+        marker.write_text("Disposable content repository checkout. Not editorial storage.\n")
         _git(checkout, "init", "--initial-branch", settings.content_branch)
     _git(checkout, "check-ref-format", "--branch", settings.content_branch)
     _git(checkout, "config", "user.name", settings.content_git_name)
@@ -141,8 +141,15 @@ def _sync() -> str:
     if any(line.endswith(f"\t{branch_ref}") for line in heads):
         _git(checkout, "fetch", "--depth=1", "origin", branch_ref)
         _git(checkout, "reset", "--hard", "FETCH_HEAD")
-    elif heads:
+    elif heads or not allow_empty:
         raise ValueError("The content repository has branches but no configured publishing branch.")
+    return checkout
+
+
+def _sync() -> str:
+    files = _export_files()
+    checkout = repository_checkout(allow_empty=True)
+    branch_ref = f"refs/heads/{settings.content_branch}"
     # Mirror only the two managed trees. Preserve README and other root files.
     for kind in ("curated_poems", "journeys"):
         target = checkout / "exports" / kind

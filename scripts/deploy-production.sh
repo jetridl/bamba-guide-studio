@@ -94,8 +94,12 @@ stopped=true
 "${current[@]}" exec -T postgres pg_dump -U bamba -d bamba_guide_studio -Fc > "$backup_dir/database.dump.partial"
 test -s "$backup_dir/database.dump.partial"
 mv "$backup_dir/database.dump.partial" "$backup_dir/database.dump"
-tar -czf "$backup_dir/content.tar.gz.partial" \
-  -C "$(dirname "$exports_dir")" "$(basename "$exports_dir")" -C "$studio_dir" guides
+content_paths=(-C "$(dirname "$exports_dir")" "$(basename "$exports_dir")" -C "$studio_dir" guides)
+# Imported artwork belongs to saved draft versions until it is published.
+if [[ -d "$studio_dir/.content-publisher/input-versions" ]]; then
+  content_paths+=(-C "$studio_dir/.content-publisher" input-versions)
+fi
+tar -czf "$backup_dir/content.tar.gz.partial" "${content_paths[@]}"
 mv "$backup_dir/content.tar.gz.partial" "$backup_dir/content.tar.gz"
 (
   cd "$backup_dir"

@@ -57,7 +57,7 @@ def load_published_guides(db: Session, directory: Path) -> LoadReport:
         logger.info("Published guides folder %s not found; nothing to load.", directory)
         return LoadReport()
     paths = sorted(directory.glob("*/guided_plan.json"))
-    report = _load_guide_files(db, [(path.parent.name, path) for path in paths])
+    report = load_guide_files(db, [(path.parent.name, path) for path in paths])
     _log_report("Published guides", report)
     return report
 
@@ -68,12 +68,12 @@ def load_guide_folder(db: Session, directory: Path) -> LoadReport:
         logger.info("Guides folder %s not found; nothing to load.", directory)
         return LoadReport()
     paths = sorted(directory.glob("*.json"))
-    report = _load_guide_files(db, [(path.stem, path) for path in paths])
+    report = load_guide_files(db, [(path.stem, path) for path in paths])
     _log_report("Guides folder", report)
     return report
 
 
-def _load_guide_files(db: Session, files: list[tuple[str, Path]]) -> LoadReport:
+def load_guide_files(db: Session, files: list[tuple[str, Path]]) -> LoadReport:
     report = LoadReport()
     for name, path in files:
         try:

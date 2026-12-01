@@ -103,6 +103,9 @@ def calls(host: dict) -> list[list[str]]:
 
 
 def test_release_backs_up_editorial_state_and_preserves_secrets(host: dict) -> None:
+    imported = host['studio'] / '.content-publisher/input-versions/guides/identity/3'
+    imported.mkdir(parents=True)
+    (imported / 'cover.png').write_bytes(b'imported draft artwork')
     result = run(host)
     assert result.returncode == 0, result.stdout + result.stderr
     assert (host["studio"] / ".env").read_text() == (
@@ -116,6 +119,7 @@ def test_release_backs_up_editorial_state_and_preserves_secrets(host: dict) -> N
     with tarfile.open(backup / "content.tar.gz") as archive:
         assert archive.getmember("guides/poem.json").issym()
         assert archive.extractfile("exports/authored.json").read() == b'{"version": 7}'
+        assert archive.extractfile('input-versions/guides/identity/3/cover.png').read() == b'imported draft artwork'
     assert (host["exports"] / "authored.json").read_text() == '{"version": 7}'
     assert (host["studio"] / "guides/poem.json").is_symlink()
     assert not (host["release"] / "bamba-studio-images.tar.gz").exists()

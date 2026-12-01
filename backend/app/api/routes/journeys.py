@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import uuid
-from dataclasses import asdict
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -22,7 +21,7 @@ from app.services.activity import record
 from app.core.database import get_db
 from app.models import Guide, Poem
 from app.models.journey import Journey, JourneyPoem
-from app.services.journey_loader import load_journey_folders
+from app.services.content_inputs import refresh_journeys
 from app.services.journey_publish_service import publish_journey
 from app.services.content_repository import publication_lock, sync_content
 from app.services.journey_service import (
@@ -145,11 +144,12 @@ def list_journeys(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
 
 
 @router.post("/journeys/refresh", dependencies=[Depends(require_publisher)])
-def refresh_journeys(db: Session = Depends(get_db)) -> dict[str, list[str]]:
-    """Add published Journeys, then drafts, that Studio does not hold yet. Never overwrites Studio edits."""
-    report = load_journey_folders(db, [settings.published_journeys_dir, settings.journeys_dir])
-    record(db, "refreshed", "journeys", None, "guides/journeys", {"loaded": report.loaded, "failed": report.failed})
-    return asdict(report)
+def refresh_journey_sources(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Fetch repository inputs; load poem drafts before their Journeys."""
+    result = refresh_journeys(db)
+    record(db, "refreshed", "journeys", None, "Journey inputs",
+           {"loaded": result["loaded"], "failed": result["failed"], "sourceRevision": result["sourceRevision"]})
+    return result
 
 
 @router.get("/journey-poems")

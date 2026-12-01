@@ -1,5 +1,55 @@
 # Automatic content publishing
 
+## Agent inputs and Studio Refresh
+
+`bamba-content` now holds agent-authored `inputs/` alongside approved `exports/`:
+
+```text
+inputs/guides/<author-name>--<poem-title>/guided_plan.json
+inputs/journeys/<journey_id>/journey.json
+```
+
+Agents prepare first drafts and revised versions in those input folders, using
+the content repository's `AGENTS.md`, authoring standard, schemas and
+`tools/validate_inputs.py`. Input files must be regular files marked `draft` or
+`in_review`. Keep IDs stable and choose an authored version above every known
+input, export and Studio version. Start from the newest content so human edits
+in published exports are retained.
+
+On the authoritative production Studio, Refresh fetches `main` with its existing
+Git credentials and loads inputs through the version loaders. Journey Refresh
+also loads their poem inputs first. A repeat refresh is safe; conflicting
+content under a saved version number is reported. A failed fetch returns an
+error instead of silently importing an older cached copy. Input status cannot
+grant approval; review, independent approval and Publish remain required.
+
+Studio publishes only `exports/curated_poems` and `exports/journeys`, preserving
+remote inputs, schemas and documentation. Inputs are not rewritten after
+publication. A later Studio edit may publish a version above the input version;
+the next agent revision must carry those human changes forward. A concurrent
+input push causes the existing export worker to retry against the new head.
+
+A new cover lives beside its input JSON; an unchanged cover may be reused from
+the matching published export. Refresh retains versioned artwork under
+`.content-publisher/input-versions/`. It is used at Publish, so an unrefreshed
+remote change cannot alter reviewed artwork. Retain this directory with database
+backups for input artwork not yet published. Only `checkout/` and
+`input-checkout/` are disposable fetch caches.
+
+The backend requires one deployment for this new Refresh behaviour. Existing
+production `CONTENT_SYNC_ENABLED=true`, credentials and the publisher-state
+mount suffice; there is no database migration or additional secret. Subsequent
+input pushes require only Refresh. The app continues to consume approved
+exports through its existing build workflow.
+
+For local preview, set `CONTENT_INPUTS_DIR` to a content checkout's absolute
+`inputs` directory and keep `CONTENT_SYNC_ENABLED=false`. Docker needs a
+read-only mount and a container-relative setting. If neither remote sync nor a
+local input directory is configured, Refresh retains its legacy `guides/`
+behaviour for bootstrap and tests.
+
+## Approved export publishing
+
 Production Studio on Hetzner is the sole writer to the private repository
 `git@github.com:jetridl/bamba-content.git`, branch `main`. Publish retains all
 existing approval and increasing-version checks, saves the JSON and cover in
@@ -10,8 +60,8 @@ needed to retry: a worker reconciles the entire snapshot every 60 seconds and
 immediately after startup. A newer export supersedes an older pending snapshot.
 
 The two `exports/` trees in the content repo exactly mirror approved folders on
-Hetzner, including artwork and briefs. Other root files such as README are
-preserved. Do not edit content directly in GitHub or run another publishing
+Hetzner, including artwork and briefs. Inputs and other root files such as README
+are preserved. Do not edit exports directly in GitHub or run another publishing
 Studio: its local exports would win on the next pass. Pushes never force-update
 the remote. A remote race is retried against the new head. The app validates
 again using its actual parsers before bundling any snapshot.

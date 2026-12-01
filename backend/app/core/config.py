@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     content_repository: str = "git@github.com:jetridl/bamba-content.git"
     content_branch: str = "main"
     content_sync_dir: Path = ROOT / ".content-publisher"
+    # Optional local bamba-content/inputs for development. Never enables publishing.
+    # Production Refresh fetches inputs from content_repository when sync is enabled.
+    content_inputs_dir: Path | None = None
     content_sync_interval_seconds: int = 60
     content_git_timeout_seconds: int = 30
     content_git_name: str = "Bamba Studio"
@@ -50,6 +53,11 @@ class Settings(BaseSettings):
     dev_user_email: str = "admin@localhost"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @field_validator("content_inputs_dir", mode="before")
+    @classmethod
+    def blank_input_directory(cls, value: object) -> object:
+        return None if value == "" else value
 
     @property
     def admin_emails(self) -> set[str]:

@@ -2,8 +2,10 @@
 
 `curated_poems/<author-name>--<poem-title>/guided_plan.json` is the canonical
 format of each approved guide consumed by the Flutter app. The
-`guides/json/<author-name>--<poem-title>.json` entries are symlinks to these same
-files, so Studio imports and app builds use identical JSON.
+`guides/json/<author-name>--<poem-title>.json` entries link to these same files
+after publishing. While preparing a revision, an entry may instead be a regular
+draft file with a higher authored version. Refresh loads that draft for review;
+it does not change the published export. See [editorial sources](../guides/README.md).
 
 Poem covers live beside `guided_plan.json`, normally as `cover.png`, and are
 referenced by `poem.coverImage` (`path`, a filename only, and descriptive `alt`).

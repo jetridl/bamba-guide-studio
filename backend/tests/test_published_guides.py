@@ -18,9 +18,25 @@ def test_published_app_guide_imports_and_preserves_external_ids(client, path):
     source = json.loads(path.read_text())
     assert source['guide']['status'] in {'approved', 'exported'}
     assert validate_json_schema(source, 'guided-plan.schema.json') == []
-    alias = ROOT / 'guides/json' / f'{path.parent.name}.json'
-    assert alias.is_symlink()
-    assert alias.read_bytes() == path.read_bytes()
+    editorial_path = ROOT / 'guides/json' / f'{path.parent.name}.json'
+    if editorial_path.is_symlink():
+        assert editorial_path.read_bytes() == path.read_bytes()
+    else:
+        # A pending revision is a separate source until Publish replaces it
+        # with a link to the newly approved export.
+        editorial = json.loads(editorial_path.read_text())
+        assert editorial['guide']['status'] in {'draft', 'in_review'}
+        assert editorial['guide']['version'] > source['guide']['version']
+        assert editorial['guide']['id'] == source['guide']['id']
+        assert editorial['poem'] == source['poem']
+        for key in ['stanzas', 'lines', 'chunks']:
+            assert editorial[key] == source[key]
+        assert [session['id'] for session in editorial['sessions']] == [
+            session['id'] for session in source['sessions']
+        ]
+        assert {page['id'] for session in source['sessions'] for page in session['pages']} <= {
+            page['id'] for session in editorial['sessions'] for page in session['pages']
+        }
 
     imported = client.post('/api/import/guide', json=source)
     assert imported.status_code == 200, imported.text

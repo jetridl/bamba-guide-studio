@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "guides": [
+    {
+      "poemId": "the_eagle",
+      "file": "inputs/guides/alfred-lord-tennyson--the-eagle/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "who_has_seen_the_wind",
+      "file": "inputs/guides/christina-rossetti--who-has-seen-the-wind/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "a_dream_within_a_dream",
+      "file": "inputs/guides/edgar-allan-poe--a-dream-within-a-dream/guided_plan.json",
+      "previousVersion": 4,
+      "version": 5,
+      "status": "in_review"
+    },
+    {
+      "poemId": "because_i_could_not_stop_for_death",
+      "file": "inputs/guides/emily-dickinson--because-i-could-not-stop-for-death/guided_plan.json",
+      "previousVersion": 4,
+      "version": 5,
+      "status": "in_review"
+    },
+    {
+      "poemId": "hope_is_the_thing_with_feathers",
+      "file": "inputs/guides/emily-dickinson--hope-is-the-thing-with-feathers/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "the_arrow_and_the_song",
+      "file": "inputs/guides/henry-wadsworth-longfellow--the-arrow-and-the-song/guided_plan.json",
+      "previousVersion": 6,
+      "version": 7,
+      "status": "in_review"
+    },
+    {
+      "poemId": "ode_to_a_nightingale",
+      "file": "inputs/guides/john-keats--ode-to-a-nightingale/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "a_red_red_rose",
+      "file": "inputs/guides/robert-burns--a-red-red-rose/guided_plan.json",
+      "previousVersion": 4,
+      "version": 5,
+      "status": "in_review"
+    },
+    {
+      "poemId": "the_road_not_taken",
+      "file": "inputs/guides/robert-frost--the-road-not-taken/guided_plan.json",
+      "previousVersion": 3,
+      "version": 4,
+      "status": "in_review"
+    },
+    {
+      "poemId": "if",
+      "file": "inputs/guides/rudyard-kipling--if/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "o_captain_my_captain",
+      "file": "inputs/guides/walt-whitman--o-captain-my-captain/guided_plan.json",
+      "previousVersion": 3,
+      "version": 4,
+      "status": "in_review"
+    },
+    {
+      "poemId": "the_sick_rose",
+      "file": "inputs/guides/william-blake--the-sick-rose/guided_plan.json",
+      "previousVersion": 4,
+      "version": 5,
+      "status": "in_review"
+    },
+    {
+      "poemId": "the_tyger",
+      "file": "inputs/guides/william-blake--the-tyger/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "the_second_coming",
+      "file": "inputs/guides/william-butler-yeats--the-second-coming/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "invictus",
+      "file": "inputs/guides/william-ernest-henley--invictus/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    },
+    {
+      "poemId": "i_wandered_lonely_as_a_cloud",
+      "file": "inputs/guides/william-wordsworth--i-wandered-lonely-as-a-cloud/guided_plan.json",
+      "previousVersion": 2,
+      "version": 3,
+      "status": "in_review"
+    }
+  ],
+  "journeys": [
+    {
+      "journeyId": "a_world_of_poetry",
+      "file": "inputs/journeys/a_world_of_poetry/journey.json",
+      "previousVersion": 1,
+      "version": 2,
+      "status": "in_review"
+    },
+    {
+      "journeyId": "attention_and_wonder",
+      "file": "inputs/journeys/attention_and_wonder/journey.json",
+      "previousVersion": 3,
+      "version": 4,
+      "status": "in_review"
+    },
+    {
+      "journeyId": "first_steps_in_poetry",
+      "file": "inputs/journeys/first_steps_in_poetry/journey.json",
+      "previousVersion": 1,
+      "version": 2,
+      "status": "in_review"
+    }
+  ],
+  "deferred": [
+    "The More Loving One — omitted at the user’s request."
+  ],
+  "inputRepository": "jetridl/bamba-content"
+}

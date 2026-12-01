@@ -38,7 +38,7 @@ from app.services.journey_versions import (
     saved_versions,
     version_taken,
 )
-from app.services.publish_service import PLAN_FILENAME, _write_atomically
+from app.services.publish_service import PLAN_FILENAME, _write_atomically, artwork_transaction
 
 JOURNEY_FILENAME = "journey.json"
 
@@ -92,11 +92,11 @@ def publish_journey(
 
     cover = journey.cover_image_json
     cover_name = cover["path"] if cover else None
-    if cover_name:
-        _place_cover(folder, cover_name, exports_dir / folder, drafts_dir)
-
     try:
-        _write_atomically(plan_path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        with artwork_transaction(plan_path.parent / cover_name if cover_name else None):
+            if cover_name:
+                _place_cover(folder, cover_name, exports_dir / folder, drafts_dir, version=journey.version)
+            _write_atomically(plan_path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     except OSError as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -133,10 +133,14 @@ def _read_json(path: Path) -> Any:
         return None
 
 
-def _place_cover(folder: str, name: str, target_dir: Path, drafts_dir: Path | None) -> None:
+def _place_cover(folder: str, name: str, target_dir: Path, drafts_dir: Path | None, *, version: int) -> None:
     """Copy the cover from guides/journeys/<id>/ beside the published journey.json."""
     target = target_dir / name
-    source = drafts_dir / folder / name if drafts_dir is not None else None
+    from app.services.content_inputs import input_cover
+
+    source = input_cover("journeys", folder, version, name)
+    if source is None:
+        source = drafts_dir / folder / name if drafts_dir is not None else None
     if source is not None and source.is_file():
         if target.exists() and os.path.samefile(source, target):
             return

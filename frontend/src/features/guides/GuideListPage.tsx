@@ -35,9 +35,9 @@ export function GuideListPage() {
   const [filter, setFilter] = useState<Filter>("all")
   const [menuOpen, setMenuOpen] = useState(false)
 
-  async function load() {
+  async function load(clearError = true) {
     setLoading(true)
-    setError(null)
+    if (clearError) setError(null)
     try {
       setGuides(await api.listGuides())
     } catch (caught) {
@@ -57,18 +57,18 @@ export function GuideListPage() {
       const parts = [
         result.loaded.length
           ? `Added ${result.loaded.join(", ")}.`
-          : "No new guides or versions in guides/json.",
+          : "No new guide drafts or versions.",
       ]
       if (result.problems?.length) {
         parts.push(`Not added:\n${result.problems.map((problem) => `• ${problem}`).join("\n")}`)
       }
       setNotice(parts.join(" "))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not check guides/json.")
+      setError(caught instanceof Error ? caught.message : "Could not check for new guide drafts.")
     } finally {
       setRefreshing(false)
     }
-    await load()
+    await load(false)
   }
 
   const shown = useMemo(

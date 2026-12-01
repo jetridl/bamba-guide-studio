@@ -15,8 +15,11 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import tempfile
 import unicodedata
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -90,7 +93,10 @@ def publish_guide(db: Session, guide: Guide, exports_dir: Path, guides_dir: Path
                       f"Edit the guide to start version {free}, then approve and publish it.")
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
     try:
-        _write_atomically(plan_path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+        cover = payload["poem"].get("coverImage")
+        with artwork_transaction(plan_path.parent / cover["path"] if cover else None):
+            _place_input_cover(guide.external_id, number, cover, plan_path.parent)
+            _write_atomically(plan_path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
     except OSError as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -186,6 +192,55 @@ def _write_atomically(path: Path, content: str) -> None:
     except BaseException:
         Path(temp_name).unlink(missing_ok=True)
         raise
+
+
+@contextmanager
+def artwork_transaction(path: Path | None) -> Iterator[None]:
+    """Keep the old approved artwork if saving its replacement JSON fails."""
+    backup = None
+    if path is not None and (path.exists() or path.is_symlink()):
+        if path.is_symlink() or not path.is_file():
+            raise HTTPException(409, "Published artwork must be a regular file.")
+        handle, name = tempfile.mkstemp(dir=path.parent, prefix=".previous-cover-")
+        os.close(handle)
+        backup = Path(name)
+        backup.unlink()
+        # A hard link retains the old bytes without needing a second image's disk space.
+        os.link(path, backup)
+    try:
+        yield
+    except BaseException:
+        if path is not None:
+            if backup is not None:
+                os.replace(backup, path)
+            else:
+                path.unlink(missing_ok=True)
+        raise
+    finally:
+        if backup is not None:
+            backup.unlink(missing_ok=True)
+
+
+def _place_input_cover(guide_id: str, version: int, cover: dict[str, str] | None, folder: Path) -> None:
+    from app.services.content_inputs import input_cover
+
+    if not cover:
+        return
+    source = input_cover("guides", guide_id, version, cover["path"])
+    target = folder / cover["path"]
+    if source is None:
+        if not target.is_file():
+            raise HTTPException(409, f"The cover {cover['path']} is missing. Add it beside the input guide and Refresh.")
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=folder, prefix=".cover-", suffix=".tmp")
+    os.close(handle)
+    try:
+        shutil.copyfile(source, temporary)
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, target)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def _link(

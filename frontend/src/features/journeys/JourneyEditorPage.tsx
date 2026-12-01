@@ -484,11 +484,11 @@ export function JourneyEditorPage() {
           <Panel>
             <SectionHeading title="Cover image" />
             <p className="mb-4 text-sm leading-relaxed text-bamba-muted">
-              Required to publish. Put the image file at{" "}
+              Required to publish. Add a new cover beside the input Journey at{" "}
               <span className="font-mono text-xs break-all">
-                guides/journeys/{journey.externalId || "<id>"}/{journey.coverImage?.path || "<file name>"}
+                inputs/journeys/{journey.externalId || "<id>"}/{journey.coverImage?.path || "<file name>"}
               </span>
-              . Publish copies it beside the Journey's <span className="font-mono text-xs">journey.json</span>.
+              , then Refresh. An existing published cover can be reused.
             </p>
             <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <Field label="Image file" hint="File name only: .png, .jpg, .jpeg or .webp.">

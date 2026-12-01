@@ -54,6 +54,7 @@ services:
       CONTENT_REPOSITORY: git@github.com:jetridl/bamba-content.git
       CONTENT_BRANCH: main
       CONTENT_SYNC_DIR: /srv/content-publisher
+      # Refresh pulls agent drafts from bamba-content/inputs using the same Git access.
       GIT_SSH_COMMAND: "ssh -i /run/content-ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/run/content-ssh/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes"
     volumes:
       - type: bind

@@ -55,14 +55,14 @@ export function JourneyListPage() {
       const lines = [
         result.loaded.length
           ? `Added ${result.loaded.join(", ")}.`
-          : "No new Journeys or versions in exports/journeys or guides/journeys.",
+          : "No new Journey drafts or versions.",
       ]
       if (result.problems.length) {
         lines.push("Not added:", ...result.problems.map((problem) => `• ${problem}`))
       }
       setNotice(lines.join("\n"))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not check guides/journeys.")
+      setError(caught instanceof Error ? caught.message : "Could not check for new Journey drafts.")
     } finally {
       setRefreshing(false)
     }

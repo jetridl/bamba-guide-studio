@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -76,6 +77,7 @@ def test_publish_existing_guide_updates_its_folder_and_replaces_its_draft(
     # The canonical file sits under a different folder name: publish must find it by ID.
     (exports_dir / "renamed").mkdir()
     (exports_dir / "renamed/guided_plan.json").write_text(json.dumps(source))
+    shutil.copyfile(PUBLISHED / TYGER / "cover.png", exports_dir / "renamed/cover.png")
     (guides_dir / "renamed.json").write_text(json.dumps(source))  # an unlinked draft copy
     guide_id = _import_and_approve(client, source)
     # The edit moves the published version 1 on to version 2, which needs approval.
@@ -154,6 +156,7 @@ def _publish_tyger(client: TestClient, dirs: tuple[Path, Path]) -> tuple[str, Pa
     (exports_dir / TYGER).mkdir()
     source = _tyger_fixture()
     (exports_dir / TYGER / "guided_plan.json").write_text(json.dumps(source))
+    shutil.copyfile(PUBLISHED / TYGER / "cover.png", exports_dir / TYGER / "cover.png")
     return _import_and_approve(client, source), exports_dir / TYGER / "guided_plan.json"
 
 

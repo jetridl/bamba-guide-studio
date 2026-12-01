@@ -39,6 +39,10 @@ def test_existing_database_url_still_supported() -> None:
     assert config.database_connection_url == config.database_url
 
 
+def test_empty_input_setting_retains_legacy_local_refresh() -> None:
+    assert Settings(_env_file=None, content_inputs_dir="").content_inputs_dir is None
+
+
 def test_health_checks_database_connection(client: TestClient) -> None:
     response = client.get("/api/health")
     assert response.status_code == 200

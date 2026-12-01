@@ -114,7 +114,7 @@ The two schema files are identical. Studio is stricter in these places:
 
 ## Importing into Studio
 
-> **Import the canonical approved export** from `exports/curated_poems/<author-name>--<poem-title>/guided_plan.json`, or its `guides/json/` symlink. These files replaced the older drafts with the app-compatible versions. The app keys saved progress by poem and chunk ID; preserve those external IDs in every export.
+> **Import the canonical approved export** from `exports/curated_poems/<author-name>--<poem-title>/guided_plan.json`, or its `guides/json/` symlink. A regular file in `guides/json/` may instead be a higher-version editorial draft awaiting approval; see [editorial sources](../guides/README.md). The app keys saved progress by poem and chunk ID; preserve those external IDs in every export.
 
 - **v2 files** (for example a guide copied back from the app assets) import without loss. Stanza, line and chunk IDs, labels, page `metadata` and `estimatedSeconds` all come back out on export.
 - **v1 files** (`chunks[].sectionId` and `chunks[].text`, no stanzas or lines) still import, using `schemas/guided-plan-v1.schema.json`. On export, each v1 section becomes a stanza and each non-empty text line of a chunk becomes a line with ID `<chunk_id>__line_<n>`. Chunk IDs do not change.

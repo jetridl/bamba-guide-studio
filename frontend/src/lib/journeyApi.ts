@@ -36,7 +36,13 @@ export type JourneyIssue = {
   targetId?: string | null
 }
 
-export type JourneyRefreshResult = { loaded: string[]; skipped: string[]; failed: string[]; problems: string[] }
+export type JourneyRefreshResult = {
+  sourceRevision: string | null
+  loaded: string[]
+  skipped: string[]
+  failed: string[]
+  problems: string[]
+}
 
 export type JourneyPublishResult = {
   folder: string

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from dataclasses import asdict
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -36,7 +35,7 @@ from app.services.guide_service import (
 from app.services.activity import record
 from app.services.new_guide import NewGuideInput, build_payload
 from app.services.publish_service import published_versions
-from app.services.published_guides import load_guide_folder
+from app.services.content_inputs import refresh_guides
 from app.services.serialization import guide_group_summary_to_dict, guide_to_dict, guide_version_to_dict
 
 router = APIRouter()
@@ -80,12 +79,12 @@ def create_guide(payload: NewGuideInput, db: Session = Depends(get_db)) -> dict[
 
 
 @router.post("/guides/refresh", dependencies=[Depends(require_publisher)])
-def refresh_guides(db: Session = Depends(get_db)) -> dict[str, list[str]]:
-    """Add guides from guides/json that Studio does not hold yet. Never overwrites Studio edits."""
-    report = load_guide_folder(db, settings.guides_dir)
-    record(db, "refreshed", "guides", None, "guides/json",
-           {"loaded": report.loaded, "failed": report.failed})
-    return asdict(report)
+def refresh_guide_sources(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Fetch repository drafts and load their versions, preserving Studio work."""
+    result = refresh_guides(db)
+    record(db, "refreshed", "guides", None, "Guide inputs",
+           {"loaded": result["loaded"], "failed": result["failed"], "sourceRevision": result["sourceRevision"]})
+    return result
 
 
 @router.get("/guides/{guide_id}")

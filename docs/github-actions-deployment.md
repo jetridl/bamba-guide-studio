@@ -75,7 +75,8 @@ from repository fixtures or change publishing settings.
 2. Load and verify AMD64 images while the existing Studio is still available.
 3. Stop frontend/backend, leaving PostgreSQL running. Save a unique private
    directory under `/home/deploy/studio-backups/` with `production.env`, the
-   previous Compose file, `database.dump`, symlink-preserving `content.tar.gz`,
+   previous Compose file, `database.dump`, symlink-preserving `content.tar.gz`
+   (including imported-version artwork when present),
    next source commit and checksums.
 4. Install the release Compose file, change only `STUDIO_IMAGE_TAG` in `.env`,
    and start Compose with `--wait`. Backend startup applies Alembic migrations.

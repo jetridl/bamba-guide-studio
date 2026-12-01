@@ -29,6 +29,8 @@ services:
       # Never use this on a machine others can reach. Production (compose.prod.yml) uses Cloudflare Access.
       AUTH_MODE: ${AUTH_MODE:-dev}
       DEV_USER_EMAIL: ${DEV_USER_EMAIL:-admin@localhost}
+      # Optional read-only content-repository mount for local input preview.
+      CONTENT_INPUTS_DIR: ${CONTENT_INPUTS_DIR:-}
     # Publish writes into the bind mounts below, so run as the owner of this checkout.
     # Docker Desktop on macOS maps any user; on Linux set STUDIO_UID/STUDIO_GID to `id -u`/`id -g`.
     user: "${STUDIO_UID:-1000}:${STUDIO_GID:-1000}"

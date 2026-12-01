@@ -136,7 +136,14 @@ exports/curated_poems/<author-name>--<poem-title>/guided_plan.json
 
 The authoritative Hetzner Studio writes persistent exports outside its application
 checkout (`STUDIO_EXPORTS_DIR` on the host, `/srv/exports` inside the container).
-It is the sole publisher to private `jetridl/bamba-content`, branch `main`.
+It is the sole publisher of `exports/` in private `jetridl/bamba-content`, branch
+`main`. Agents author drafts and higher versions in that repository's
+`inputs/guides/<author>--<title>/guided_plan.json` and
+`inputs/journeys/<journey_id>/journey.json`, following its authoring standard.
+Studio Refresh fetches those inputs with existing Git access and loads them
+through the version history. Inputs never grant approval and publishing must
+preserve them. Keep `input-versions/` artwork with database backups; only Git
+fetch checkouts are disposable.
 Publish saves locally, then commits/pushes the validated complete export snapshot.
 A failed push leaves exports intact and is retried every 60 seconds and on restart;
 never require a new authored version just to retry Git. Keep one backend worker:

@@ -199,6 +199,9 @@ tar -czf /home/deploy/studio-backups/before-update-content.tar.gz \
 ```
 
 Copy backups off the VPS. Preserve symlinks when archiving/restoring content.
+Also retain `.content-publisher/input-versions/` with the database: imported
+draft artwork may not yet be published. Automated deployments include it in
+`content.tar.gz` when present. The fetch checkouts remain disposable.
 Test database restores into a separate empty database with `pg_restore` before
 relying on these backups. Include the protected `.env` in your secure recovery
 process; keep it out of source control and release archives.

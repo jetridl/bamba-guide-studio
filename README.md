@@ -4,6 +4,10 @@ Desktop-first editorial tool for importing, editing, reviewing, validating, appr
 
 Guide generation is out of scope. Guide Studio imports, edits, reviews, validates, approves, and exports.
 
+Editorial sources and loading instructions live in [guides](guides/README.md).
+Use the [guide authoring standard](docs/guide-authoring-standard.md) when writing
+or reviewing guides and Journeys.
+
 ## Stack
 
 Backend:
@@ -168,11 +172,11 @@ Whoever changed a version or marked it in review cannot approve it: a second per
 A guide moves from a draft file to the app like this. `<slug>` is `<author-name>--<poem-title>`, for example `william-blake--the-tyger`.
 
 ```text
-guides/json/<slug>.json                          draft you write (for example with Claude)
-        │  Import: paste the JSON at /guides/import
+bamba-content/inputs/guides/<slug>/guided_plan.json  agent-authored draft
+        │  Commit/push main, then Refresh fetches the input
         ▼
 Studio database                                  edit, review, validate, approve
-        │  Publish: Studio writes the file and links guides/json/<slug>.json to it
+        │  Publish: Studio saves its approved export; the remote input stays intact
         ▼
 exports/curated_poems/<slug>/guided_plan.json    persistent approved copy
         │  Hetzner automatically commits/pushes to bamba-content main
@@ -183,12 +187,12 @@ Bamba app bundle
 
 ### A new guide
 
-1. Save the draft as `guides/json/<slug>.json`. Give `poem.id` the stable ID the app will use (for example `the_tyger`); it does not have to match the slug.
-2. Click **Refresh** on the guide list (publishers). Studio imports every new file in `guides/json/` as a draft. (Or open `/guides/import` and paste the JSON.) See [Versions](#versions) for files of a guide Studio already holds. Editors start a guide with **New guide** instead: title, poet, year and the poem's text; the Studio makes one chunk per stanza and a first session with the whole poem.
+1. Save the draft in `bamba-content/inputs/guides/<slug>/guided_plan.json`, validate it with that repository’s `tools/validate_inputs.py`, then commit and push to `main`. Give `poem.id` the stable ID the app will use (for example `the_tyger`); it does not have to match the slug.
+2. Click **Refresh** on the guide list (publishers). On the authoritative host, Studio first fetches `bamba-content/main` and loads its input guides as drafts. (Or open `/guides/import` and paste the JSON.) See [Versions](#versions) for files of a guide Studio already holds. Editors start a guide with **New guide** instead: title, poet, year and the poem's text; the Studio makes one chunk per stanza and a first session with the whole poem.
 3. Edit sessions and pages in `/guides/:guideId`. Page changes autosave. Every edit drops an approval the guide already had, so approve it again before you publish.
 4. Review notes. Anyone can write a note in the Studio: open a page's **Notes** tab and choose **Add a note**, about that page or the whole guide, with a kind (note, suggestion, warning, or blocking), a topic, and your name (the browser remembers it). A review file can also be imported from `/guides/:guideId/reviews/import`. Close each note with **Resolve** or **Dismiss**, or **Accept** a note that suggests new wording (Accept rewrites the text). **Reopen** brings a closed note back.
 5. Validate from the bottom bar. When the draft is ready, the writer clicks **Mark in review**. A second editor then approves it, once no blocking issues remain and every review note is closed (accepted, resolved or dismissed).
-6. Click **Publish**. Studio checks the guide again, writes `exports/curated_poems/<slug>/guided_plan.json`, and replaces your draft `guides/json/<slug>.json` with a link to it. The guide's status becomes `exported`.
+6. Click **Publish**. Studio checks the guide again, writes `exports/curated_poems/<slug>/guided_plan.json`, and maintains its local `guides/json/` link. The remote input is preserved. The guide's status becomes `exported`.
 7. On the authoritative Hetzner instance, Studio automatically commits and pushes approved exports to bamba-content. If GitHub is unavailable, exports stay safe and Studio retries automatically. Wait for **Synced** before building.
 8. In the Bamba repo, use `./tool/flutter run` or `./tool/flutter build …`. It fetches latest content and registers new assets automatically. There is no content pin to update. Local development Studios have automatic pushing disabled.
 
@@ -203,7 +207,7 @@ The guide is already in the Studio, because the backend loads it from `exports/`
 - It writes nothing unless the guide is approved and passes validation.
 - An edit drops the approval. The moment you change the words, the structure, or the order of an approved guide, it goes back to `in_review`, **Publish** and **Download JSON** turn off, and the guide waits for a new approval. A draft stays a draft and a guide in review stays in review. Accepting a review suggestion counts as an edit.
 - **Approval has two gates.** A guide can be approved only from **In review**, and only when every review note is closed: accepted, resolved or dismissed. Even a suggestion or a plain note blocks approval until someone closes it.
-- **The team flow:** one editor writes the draft and marks it in review; a second editor approves it; the publisher looks over approved guides for structure and formatting and publishes. The **In review** filter on the guide list is the approval queue, and **Approved** is the publishing queue. Studio has no accounts yet, so who approves and publishes is a team agreement for now: Studio cannot yet tell that the approver is not the writer.
+- **The team flow:** one editor writes the draft and marks it in review; a second editor approves it; the publisher looks over approved guides for structure and formatting and publishes. The **In review** filter on the guide list is the approval queue, and **Approved** is the publishing queue. Cloudflare Access identifies the editor, and Studio enforces a separate approver.
 - **Anything new on an approved guide sends it back to review:** an edit, an accepted suggestion, a new note (written in the Studio or imported), or a reopened note. On a draft these leave it a draft. When the notes on an unchanged published version are closed and it is approved again, it returns to `exported`.
 - A published version is fixed. The first edit to a published (or saved) version moves the latest copy to the next free version number, above every saved version and the one in `exports/`. Further edits stay on that number until it is published. The editor shows the new number as you type. You never set the number in Studio; the API refuses a `contentVersion` change.
 - The version in `exports/` never goes down. Publish refuses a version lower than the published one.
@@ -220,9 +224,9 @@ The app refreshes higher authored guide versions at startup, while preserving a 
 
 ### Loading published guides
 
-When the backend starts, it reads every `exports/curated_poems/*/guided_plan.json`. **Refresh** on the guide list reads every `guides/json/*.json` (links included) with the same rules:
+When the backend starts, it reads every `exports/curated_poems/*/guided_plan.json`. Production **Refresh** fetches `bamba-content/main` and reads `inputs/guides/*/guided_plan.json`. A local Studio can read a checkout through `CONTENT_INPUTS_DIR` while keeping publishing disabled; an unconfigured local Studio retains `guides/json/*.json` loading. All use the same version rules:
 
-- **A new guide:** Studio imports it and approves it with the normal validation. A file that fails validation loads as a draft. Studio also keeps the file as a saved version.
+- **A new input guide:** Studio imports it as a draft and keeps the file as a saved version. Input statuses must be `draft` or `in_review`; they cannot grant approval. Already-approved local export fixtures retain their approval only when validation passes.
 - **A new version of a guide Studio holds** (by guide ID): Studio adds it as a read-only saved version. If it is the highest version, it also becomes the latest copy, and Studio keeps the old latest copy as a saved version first.
 - **A version Studio holds already, with the same content:** skipped.
 - **A version Studio holds already, with different content:** not added. The Refresh notice says so and names the version to use instead.
@@ -230,17 +234,17 @@ When the backend starts, it reads every `exports/curated_poems/*/guided_plan.jso
 - **Unsaved changes in the latest copy** (only older data can have them, because an edit leaves a saved version first): Studio keeps the changes, back in review, under the next free number, and the file's version is saved below it. Use **Use as latest** on the file's version to continue from it.
 - **A file Studio cannot read:** skipped, and the other files still load.
 
-The log shows a summary, for example `Published guides: 9 loaded, 0 already in Studio, 0 failed.` Note: if you delete a guide in the Studio and its file is still in `guides/json/`, Refresh adds it again. Set `LOAD_PUBLISHED_GUIDES=false` to turn this off, or `PUBLISHED_GUIDES_DIR` to read another folder.
+Refresh reports files it cannot load, including reused version numbers and missing covers. A remote fetch failure is visible and does not silently fall back to an older cache. `LOAD_PUBLISHED_GUIDES=false` disables startup fixture loading; it does not disable explicit Refresh. See [content publishing](docs/content-publishing.md) for configuration and recovery.
 
 ### Versions
 
 Each guide has one copy you edit (**Latest**) and any number of read-only saved versions. The number in the `guide.version` field names one content only, so a saved version never changes. The latest copy always has the highest version number.
 
 - **Refresh**, **Publish** and **Save version** add saved versions. Save version keeps the latest copy under its current number; the next edit then starts the next number.
-- Studio numbers versions by itself: an edit to a published or saved version starts the next one, which needs approval before Publish. The only way to choose a number by hand is a file in `guides/json/` and **Refresh** (below).
+- Studio numbers versions by itself: an edit to a published or saved version starts the next one, which needs approval before Publish. An agent can choose a number in a repository input and bring it in with **Refresh** (below).
 - Open **Version history** from the guide's actions menu to read any version.
 - To edit an older version, open it and choose **Use as latest**. It comes back under the next free number, in review, so you approve it and can publish it again. Studio first keeps the latest copy as a version of its own, so nothing is lost.
-- To publish a newer version from a file: put the file in `guides/json/` with a higher `guide.version`, click **Refresh**, and click **Publish**. Refresh makes it the latest copy.
+- To publish an agent-authored revision: push the input with a higher `guide.version`, click **Refresh**, review and independently approve it, then click **Publish**. Refresh makes the highest version the latest copy while preserving its predecessor.
 - When the latest copy is not in `exports/` yet, the guide list shows **New version** beside the status, and the editor shows **Not published**.
 - Only the newest published version is in `exports/`. Older versions live in Studio's database and in Git history.
 - All versions share one poem record. Only the newest version can change the poem's text and chunks.
@@ -261,28 +265,28 @@ See [the integration spec](docs/flutter-guided-plan-json-integration-spec.md) fo
 
 1. Open **Journeys** in the top bar and choose **New Journey**.
 
-   To start from a file instead, save it as `guides/journeys/<journey_id>/journey.json` and click **Refresh** on the Journeys page. Studio reads `exports/journeys/` and then `guides/journeys/`:
-   - It adds each Journey it does not hold yet. A file marked `approved` or `exported` keeps that status if it passes validation; any other file loads as a draft.
+   To start from an agent-authored file, push `bamba-content/inputs/journeys/<journey_id>/journey.json` and click **Refresh** on the Journeys page. Production Studio fetches the input snapshot and loads its poem guides before its Journeys:
+   - It adds each Journey it does not hold yet. Input files must be `draft` or `in_review` and load as unapproved work.
    - It adds a new version of a Journey it holds as a read-only saved version. The highest version becomes the latest copy. If the latest copy has changes that are in no saved version (only older data can), Studio keeps them, back in review, under the next free number instead.
    - It skips a version it holds with the same content, and lists a version it holds with different content as a problem.
 
-   Every poem in the file must already be in Studio (click **Refresh** on the guide list first). The page lists any file it cannot import, with the reason.
+   Every poem must be in Studio or have an input guide in the same snapshot; Journey Refresh loads those guides first. The page lists any file it cannot import, with the reason.
 2. Enter a stable Journey ID (letters, numbers, `-` and `_`; it cannot change after the first save), title, subtitle, and curator.
-3. Under **Cover image**, enter the image file name (for example `cover.jpg`; `.png`, `.jpg`, `.jpeg` or `.webp`, no folders) and a description of the image for screen readers. Studio stores only the name and the description. Put the image itself at `guides/journeys/<journey_id>/<file name>`. A Journey without a cover cannot be approved or published.
+3. Under **Cover image**, enter the image file name (for example `cover.jpg`; `.png`, `.jpg`, `.jpeg` or `.webp`, no folders) and a description of the image for screen readers. Studio stores only the name and the description. Put new artwork beside the input JSON, or reuse an existing published cover by filename. Refresh retains it with the imported version. A Journey without a cover cannot be approved or published.
 4. Write the Journey Introduction and the optional closing text. Leave a blank line between paragraphs.
 5. Add poems. Only poems with an approved or exported guide can be added; the API refuses any other poem. Drag poems, or use **Up** and **Down**, to set the order. Write a Journey Note for each poem.
 6. Save. The Validation panel lists what still blocks approval, for example a missing note or a cover without a description.
 7. Mark in review. A second editor then approves it: Studio approves a Journey only from **In review**, and only when every review note is closed. Journeys have the same review notes as guides, under **Review notes** near the end of the Journey page: about the whole Journey or one poem, closed with **Resolve** or **Dismiss**. A new or reopened note on an approved Journey sends it back to review, and an open blocking note stops publishing. Journeys follow the same steps as guides: the main button reads **Mark in review** on a draft, **Approve** in review, and **Publish** once approved.
 8. Click **Publish**. Studio checks the Journey again and refuses to publish when:
    - a poem's guide is not published to `exports/curated_poems/` yet (the app hides a Journey with a poem it does not bundle),
-   - the cover image is not in `guides/journeys/<journey_id>/`,
+   - the cover image is unavailable in the imported version, a legacy local draft, or the existing export,
    - the published file already holds this version, or a higher one (a version is published once; save a change to start the next one).
 
    Then it writes the canonical files and links the draft to them:
 
    ```text
    exports/journeys/<journey_id>/journey.json   canonical file, status "exported"
-   exports/journeys/<journey_id>/cover.jpg      copied from guides/journeys/<journey_id>/
+   exports/journeys/<journey_id>/cover.jpg      copied from imported-version artwork or a legacy draft
    guides/journeys/<journey_id>/journey.json    symlink to the canonical file
    guides/journeys/<journey_id>/cover.jpg       symlink to the published copy
    ```
@@ -292,9 +296,9 @@ See [the integration spec](docs/flutter-guided-plan-json-integration-spec.md) fo
 
 **Download** still saves `<journey_id>_journey.json` without publishing it.
 
-When the backend starts, it loads `exports/journeys/*/journey.json` after the guides, with the same rules as **Refresh**.
+When the backend starts, it loads approved `exports/journeys/*/journey.json` fixtures after the guides. Explicit production Refresh fetches unapproved repository inputs. Legacy local folder loading remains available when no input source is configured.
 
-Studio numbers Journey versions by itself, as it does for guides. A published or saved version never changes: the first saved change to it moves the Journey to the next free version number (above every saved version and the one in `exports/journeys/`) and back to in review, so you approve and publish the new version in turn. As with guides, any saved change sends an approved Journey back to in review, while a draft stays a draft and a Journey in review stays in review. Further saves stay on that number until it is published. Saving without a change keeps the status. The Version field is read only, and the API refuses any other `version`; to choose a number by hand, put a `journey.json` with that version in `guides/journeys/<journey_id>/` and click **Refresh**. The app replaces a bundled Journey only when the version is higher, and it keeps each user's progress.
+Studio numbers Journey versions by itself, as it does for guides. A published or saved version never changes: the first saved change to it moves the Journey to the next free version number (above every saved version and the one in `exports/journeys/`) and back to in review, so you approve and publish the new version in turn. As with guides, any saved change sends an approved Journey back to in review, while a draft stays a draft and a Journey in review stays in review. Further saves stay on that number until it is published. Saving without a change keeps the status. The Version field is read only, and the API refuses any other `version`; to choose a number by hand, push a `journey.json` with that version in `bamba-content/inputs/journeys/<journey_id>/` and click **Refresh**. The app replaces a bundled Journey only when the version is higher, and it keeps each user's progress.
 
 Journeys keep versions the same way as guides (see [Versions](#versions)). Refresh and Publish keep each version they see, and the latest copy always has the highest version. Open **Version history** from the Journey's actions menu to read one, and choose **Use as latest** to edit it; an older version comes back under the next free number, in review. `exports/journeys/` holds only the newest published version, and its version never goes down. The Journey list shows **New version** when the latest copy is not published yet.
 

@@ -68,7 +68,7 @@ def load_journey_folders(db: Session, directories: list[Path]) -> JourneyLoadRep
         for path in sorted(directory.glob("*/journey.json")):
             if path.resolve() not in seen:
                 seen.add(path.resolve())
-                _load_journey_file(db, path, report)
+                load_journey_file(db, path, report)
     logger.info(
         "Journeys: %d loaded, %d already in Studio, %d failed.",
         len(report.loaded),
@@ -78,8 +78,8 @@ def load_journey_folders(db: Session, directories: list[Path]) -> JourneyLoadRep
     return report
 
 
-def _load_journey_file(db: Session, path: Path, report: JourneyLoadReport) -> None:
-    name = path.parent.name
+def load_journey_file(db: Session, path: Path, report: JourneyLoadReport, *, name: str | None = None) -> None:
+    name = name or path.parent.name
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:

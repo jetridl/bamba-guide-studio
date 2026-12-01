@@ -132,6 +132,7 @@ export type ValidationIssue = {
 }
 
 export type RefreshResult = {
+  sourceRevision: string | null
   loaded: string[]
   skipped: string[]
   failed: string[]
