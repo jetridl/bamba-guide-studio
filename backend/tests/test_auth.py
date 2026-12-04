@@ -150,6 +150,51 @@ def test_the_journey_writer_cannot_approve_it(client: TestClient) -> None:
     assert client.post(f"{url}/approve", headers=APPROVER).json()["approvedBy"]["email"] == "approver@test"
 
 
+def test_an_admin_runs_the_whole_chain_alone(client: TestClient, tmp_path, monkeypatch) -> None:
+    """One person, working alone: write, mark in review, approve, publish."""
+    monkeypatch.setattr(settings, "published_guides_dir", tmp_path / "exports")
+    monkeypatch.setattr(settings, "guides_dir", tmp_path / "guides")
+    guide = client.post("/api/guides/new", json=POEM).json()
+    url = f"/api/guides/{guide['id']}"
+    assert client.post(f"{url}/mark-in-review").json()["status"] == "in_review"
+
+    approved = client.post(f"{url}/approve")
+
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["approvedBy"]["email"] == "admin@localhost"
+    # Nothing blocks the admin's approve button, although they wrote it.
+    assert client.get(url).json()["youWorkedOnThis"] is False
+    assert client.post(f"{url}/publish").status_code == 200
+    assert client.get(url).json()["publishedBy"]["email"] == "admin@localhost"
+
+
+def test_an_admin_approves_their_own_journey(client: TestClient) -> None:
+    from test_journeys import approved_poem, journey_input
+
+    poem = approved_poem(client)
+    journey = client.post("/api/journeys", json=journey_input(poem["poem"]["externalId"])).json()
+    url = f"/api/journeys/{journey['id']}"
+    client.post(f"{url}/mark-in-review")
+
+    approved = client.post(f"{url}/approve")
+
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["approvedBy"]["email"] == "admin@localhost"
+
+
+def test_a_publisher_still_hands_their_work_to_someone_else(client: TestClient) -> None:
+    set_role("pub@test", "publisher")
+    publisher = as_user("pub@test")
+    guide = client.post("/api/guides/new", json=POEM, headers=publisher).json()
+    url = f"/api/guides/{guide['id']}"
+    client.post(f"{url}/mark-in-review", headers=publisher)
+
+    own = client.post(f"{url}/approve", headers=publisher)
+
+    assert own.status_code == 409 and "another editor approves it" in own.json()["detail"]
+    assert client.get(url, headers=publisher).json()["youWorkedOnThis"] is True
+
+
 # New guide in the Studio
 
 

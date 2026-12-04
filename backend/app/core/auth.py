@@ -10,7 +10,8 @@ person a role:
                mark in review, approve other people's work
     publisher  everything an editor does, plus publish, download, import files,
                Refresh from disk, and use an older version as the latest
-    admin      everything a publisher does, plus manage users
+    admin      everything a publisher does, plus manage users, and approve
+               their own work, so one admin can run the whole chain alone
 
 Someone who passes Access but has no role yet waits for an admin. Emails in
 STUDIO_ADMIN_EMAILS are always admins, so the Studio can never lock them out.
@@ -190,10 +191,19 @@ async def require_admin(user: CurrentUser = Depends(require_member)) -> CurrentU
     return user
 
 
+def may_approve_own_work(user: CurrentUser | None) -> bool:
+    """Admins are outside the two-person rule.
+
+    A Studio with one person still has to work: an admin writes, marks in
+    review, approves and publishes alone. Editors and publishers keep the rule.
+    """
+    return bool(user and user.has_role("admin"))
+
+
 def check_second_editor(contributors: list[str] | None, submitted_by: str | None, noun: str) -> None:
     """The two-person rule: whoever changed a version or marked it in review does not approve it."""
     user = current_user()
-    if user is None:
+    if user is None or may_approve_own_work(user):
         return
     if user.email == submitted_by or user.email in (contributors or []):
         raise HTTPException(

@@ -13,6 +13,7 @@ interface only hides what a role cannot use.
 | Edit guides and Journeys, write and close review notes | ✓ | ✓ | ✓ |
 | Mark in review, save a version | ✓ | ✓ | ✓ |
 | Approve another person's work | ✓ | ✓ | ✓ |
+| Approve your own work | | | ✓ |
 | Publish, Download JSON | | ✓ | ✓ |
 | Import guide JSON or review JSON | | ✓ | ✓ |
 | Refresh from `guides/json` and `guides/journeys` (the only manual way to set a version) | | ✓ | ✓ |
@@ -24,8 +25,14 @@ Each role includes everything the one before it can do.
 ### The two-person rule
 
 Whoever changed a version, or marked it in review, cannot approve it. Another
-editor (or a publisher or admin who did not work on it) approves. The Studio
-records, for the current version of every guide and Journey:
+editor (or a publisher who did not work on it) approves.
+
+An **admin is outside this rule**, so a Studio with one person still works: an
+admin writes, marks in review, approves and publishes alone. The log still
+records every step under their name, so the chain stays readable. Editors and
+publishers keep the rule.
+
+The Studio records, for the current version of every guide and Journey:
 
 - **contributors**: everyone who changed it (edits, accepted suggestions, starting it, bringing back an older version),
 - **submitted by**: who marked it in review,

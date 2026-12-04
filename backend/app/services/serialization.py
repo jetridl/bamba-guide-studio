@@ -75,11 +75,12 @@ def attribution(db: Any, item: Any) -> dict[str, Any]:
     """Who worked on the current version of a guide or Journey, with names, and whether that includes you.
 
     youWorkedOnThis says the signed-in user changed this version or marked it in
-    review, so another editor approves it.
+    review, so another editor approves it. It is false for an admin, who approves
+    their own work.
     """
     from sqlalchemy import select
 
-    from app.core.auth import current_user, default_name
+    from app.core.auth import current_user, default_name, may_approve_own_work
     from app.models.user import User
 
     contributors = list(getattr(item, "contributors_json", None) or [])
@@ -97,7 +98,11 @@ def attribution(db: Any, item: Any) -> dict[str, Any]:
         "submittedBy": person(item.submitted_by),
         "approvedBy": person(item.approved_by),
         "publishedBy": person(item.published_by),
-        "youWorkedOnThis": bool(user and (user.email in contributors or user.email == item.submitted_by)),
+        "youWorkedOnThis": bool(
+            user
+            and not may_approve_own_work(user)
+            and (user.email in contributors or user.email == item.submitted_by)
+        ),
     }
 
 

@@ -191,13 +191,14 @@ export type NewReviewNote = {
 /** Someone in the Studio, as a guide or Journey names them. */
 export type Person = { email: string; name: string }
 
-/** Who worked on the current version. Whoever changed it or marked it in review does not approve it. */
+/** Who worked on the current version. Whoever changed it or marked it in review does not approve it, unless they are an admin. */
 export type Attribution = {
   contributors?: Person[]
   submittedBy?: Person | null
   approvedBy?: Person | null
   publishedBy?: Person | null
-  // The signed-in user changed this version or marked it in review.
+  // The signed-in user changed this version or marked it in review, so cannot
+  // approve it. False for an admin, who approves their own work.
   youWorkedOnThis?: boolean
 }
 
