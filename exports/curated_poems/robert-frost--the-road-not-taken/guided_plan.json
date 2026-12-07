@@ -1,15 +1,21 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "guide": {
     "id": "the_road_not_taken_guide_v1",
     "poemId": "the_road_not_taken",
-    "title": "The Road Not Taken Guided Plan",
-    "version": 3,
+    "title": "The Road Not Taken",
+    "version": 7,
     "status": "approved",
-    "description": "A four-day guided plan for Robert Frost's The Road Not Taken.",
+    "description": "A walk, a choice, and the story a person imagines telling about it years later.",
     "metadata": {
       "difficulty": "medium",
-      "estimatedDays": 4
+      "estimatedDays": 4,
+      "editorialRevision": "2026-12-07",
+      "authoringStandard": "docs/guide-authoring-standard.md",
+      "editorialSources": [
+        "https://poets.org/poet/robert-frost",
+        "https://poets.org/poem/stopping-woods-snowy-evening"
+      ]
     }
   },
   "poem": {
@@ -17,14 +23,146 @@
     "title": "The Road Not Taken",
     "author": "Robert Frost",
     "year": 1916,
-    "text": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
     "metadata": {
-      "source": "public_domain"
+      "source": "reader_text"
     },
     "coverImage": {
       "path": "cover.png",
       "alt": "Oil painting of two similarly worn, leaf-covered paths dividing among trees in a yellow autumn wood."
-    }
+    },
+    "readerText": {
+      "edition": "copy of Mountain Interval (1916)",
+      "algorithm": "bamba-words-v1",
+      "wordCount": 144,
+      "sha256": "d38610e9aab9e13038e0abd8493afa6d5b67692b9f8f42b5456fa283eb6e7ce0",
+      "hints": [
+        {
+          "lineIds": [
+            "stanza_1_line_1"
+          ],
+          "hint": "407e"
+        },
+        {
+          "lineIds": [
+            "stanza_1_line_2"
+          ],
+          "hint": "d657"
+        },
+        {
+          "lineIds": [
+            "stanza_1_line_3"
+          ],
+          "hint": "57d6"
+        },
+        {
+          "lineIds": [
+            "stanza_1_line_4"
+          ],
+          "hint": "2daa"
+        },
+        {
+          "lineIds": [
+            "stanza_1_line_5"
+          ],
+          "hint": "5df1"
+        },
+        {
+          "lineIds": [
+            "stanza_2_line_1"
+          ],
+          "hint": "641f"
+        },
+        {
+          "lineIds": [
+            "stanza_2_line_2"
+          ],
+          "hint": "4f5f"
+        },
+        {
+          "lineIds": [
+            "stanza_2_line_3"
+          ],
+          "hint": "5529"
+        },
+        {
+          "lineIds": [
+            "stanza_2_line_4"
+          ],
+          "hint": "9e40"
+        },
+        {
+          "lineIds": [
+            "stanza_2_line_5"
+          ],
+          "hint": "8c66"
+        },
+        {
+          "lineIds": [
+            "stanza_3_line_1"
+          ],
+          "hint": "28ea"
+        },
+        {
+          "lineIds": [
+            "stanza_3_line_2"
+          ],
+          "hint": "fa2b"
+        },
+        {
+          "lineIds": [
+            "stanza_3_line_3"
+          ],
+          "hint": "8146"
+        },
+        {
+          "lineIds": [
+            "stanza_3_line_4"
+          ],
+          "hint": "a6c8"
+        },
+        {
+          "lineIds": [
+            "stanza_3_line_5"
+          ],
+          "hint": "d4b5"
+        },
+        {
+          "lineIds": [
+            "stanza_4_line_1"
+          ],
+          "hint": "ec0a"
+        },
+        {
+          "lineIds": [
+            "stanza_4_line_2"
+          ],
+          "hint": "cc89"
+        },
+        {
+          "lineIds": [
+            "stanza_4_line_3"
+          ],
+          "hint": "bcf0"
+        },
+        {
+          "lineIds": [
+            "stanza_4_line_4"
+          ],
+          "hint": "04fc"
+        },
+        {
+          "lineIds": [
+            "stanza_4_line_5"
+          ],
+          "hint": "b858"
+        }
+      ],
+      "sourceLink": {
+        "url": "https://www.poetryfoundation.org/poems/44272/the-road-not-taken",
+        "label": "Poetry Foundation"
+      }
+    },
+    "textSource": "reader"
   },
   "chunks": [
     {
@@ -196,9 +334,9 @@
     {
       "id": "the_road_not_taken_day_1",
       "sessionNumber": 1,
-      "title": "At the Fork",
+      "title": "At the fork",
       "subtitle": "Day 1 of 4",
-      "focusSummary": "The speaker arrives at a divided path, looks as far as he can, and does not yet move.",
+      "focusSummary": "Robert Frost, born in 1874, made much of his poetry from the sounds of people thinking aloud.",
       "orderIndex": 0,
       "metadata": {
         "estimatedMinutes": 10
@@ -208,7 +346,7 @@
           "id": "day1_page04_whole_poem",
           "type": "poem_chunk",
           "title": "The Whole Poem",
-          "bodyMarkdown": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
+          "bodyMarkdown": "{{poem}}",
           "prompt": null,
           "chunkIds": [],
           "roundType": "readThrough",
@@ -241,8 +379,8 @@
           "id": "day1_page1",
           "type": "intro",
           "orderIndex": 2,
-          "title": "The Whole Poem in View",
-          "bodyMarkdown": "This is one of the most quoted poems in the English language. It is also one of the most misread. Most people remember a single phrase, \"the road less traveled\", and reach for the poem when they want to celebrate going their own way. The poem itself is shyer about that. It looks like a moral and behaves like a riddle.\n\nOver the next four days you'll learn it by heart, one stanza at a time. Today you stay with the opening five lines: a man at a fork in the woods, looking. He has not chosen yet.",
+          "title": "Before the choice becomes a story",
+          "bodyMarkdown": "A person pauses among the trees and tries to see ahead. The scene is familiar; the voice keeps revising what it can say about it. We will give those revisions room.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -253,19 +391,19 @@
           "id": "day1_page2",
           "type": "poet_background",
           "orderIndex": 3,
-          "title": "Frost and Edward Thomas",
-          "bodyMarkdown": "Frost wrote this poem in 1915 for his closest friend, the English critic Edward Thomas. The two had met when Frost was living in Gloucestershire, broke and unknown, trying to convince American editors that he was a poet. They walked the countryside together for hours, talking about birdsong, metre, and whatever line of verse was in their heads.\n\nThomas was a famously frustrating walking companion. Whichever path the two of them took on those rambles, he would inevitably sigh over the one they had missed. Frost teased him about it. Then, after he had moved back to New Hampshire, he sent him this poem in a letter. He thought Thomas would catch the joke about himself. Thomas didn't.",
+          "title": "Frost’s speaking voices",
+          "bodyMarkdown": "Robert Frost, born in 1874, made much of his poetry from the sounds of people thinking aloud. His rural scenes often contain a conversation with oneself. Here, we hear a traveller trying to look further than the wood allows.\n\nThe pauses and qualifications matter as much as the scene. A person telling a story in company may change a word while speaking; Frost lets us hear that small reconsideration within the verse.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 60,
+          "estimatedSeconds": 120,
           "metadata": {}
         },
         {
           "id": "day1_page5_part_1",
           "type": "last_word_game",
           "orderIndex": 4,
-          "title": "Last-Word 1/3",
+          "title": "Last Word 1/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -282,7 +420,7 @@
           "id": "day1_page5_part_2",
           "type": "last_word_game",
           "orderIndex": 5,
-          "title": "Last-Word 2/3",
+          "title": "Last Word 2/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -299,7 +437,7 @@
           "id": "day1_page5_part_3",
           "type": "last_word_game",
           "orderIndex": 6,
-          "title": "Last-Word 3/3",
+          "title": "Last Word 3/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -316,8 +454,8 @@
           "id": "day1_page4",
           "type": "commentary",
           "orderIndex": 7,
-          "title": "Yellow Wood, Long Pause",
-          "bodyMarkdown": "Notice the colour. Not green, not autumn, but \"yellow\". Frost has placed us in a season already half spent, where the leaves are turning. The whole poem is going to be a story told from later about a moment of choice, and the colour of the wood is a quiet first signal that the moment is itself already sliding into memory.\n\nNow notice \"long I stood\". The verb is plain and the rhythm slows around it. This is not a man striding decisively into his future. He stalls. Half the truth about choice in this poem lives in that loitering, before he has done anything at all.",
+          "title": "One person, two roads",
+          "bodyMarkdown": "The wish to travel both roads arrives before the choice. The speaker is curious about two possible experiences and has only one body with which to follow them. That small fact gives the scene its human pressure.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -328,7 +466,7 @@
           "id": "day1_page3_part_1",
           "type": "first_word_game",
           "orderIndex": 8,
-          "title": "First-Word 1/3",
+          "title": "First Word 1/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line aloud.",
           "prompt": null,
           "chunkIds": [
@@ -345,7 +483,7 @@
           "id": "day1_page3_part_2",
           "type": "first_word_game",
           "orderIndex": 9,
-          "title": "First-Word 2/3",
+          "title": "First Word 2/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line aloud.",
           "prompt": null,
           "chunkIds": [
@@ -362,7 +500,7 @@
           "id": "day1_page3_part_3",
           "type": "first_word_game",
           "orderIndex": 10,
-          "title": "First-Word 3/3",
+          "title": "First Word 3/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line aloud.",
           "prompt": null,
           "chunkIds": [
@@ -379,12 +517,12 @@
           "id": "day1_page6",
           "type": "poem_background",
           "orderIndex": 11,
-          "title": "Five Lines, Slightly Off-Balance",
-          "bodyMarkdown": "Each stanza of the poem has five lines and rhymes ABAAB. That is an unusual shape. It is not the four-square ABAB of hymns or the AABB of folk song; the third A returns where you might expect a resolution and gives you another A instead. The stanza leans, then catches itself.\n\nThe metre is loose iambic tetrameter, four beats a line, plain enough that you barely notice it. Frost loved roughening that pattern with stresses that argue back. Read line one aloud and listen: \"TWO ROADS diverged in a YEL-low WOOD.\" Two heavy stresses up front, then the line eases out. The poem is doing folk-music things in a deceptively conversational voice.",
+          "title": "A walk within a friendship",
+          "bodyMarkdown": "The poem is associated with Frost’s walks with the poet Edward Thomas in England. It appeared in 1915 and was collected in *Mountain Interval* in 1916. Its mixture of affection and teasing belongs beside the uncertainty we hear on the page.\n\nA poem shared between friends can hold an affectionate recognition that a stranger hears differently. That private setting enriches the reading without requiring us to hear the whole poem as a joke.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 60,
+          "estimatedSeconds": 120,
           "metadata": {}
         },
         {
@@ -442,8 +580,8 @@
           "id": "day1_page8",
           "type": "commentary",
           "orderIndex": 15,
-          "title": "A Sentence That Won't End",
-          "bodyMarkdown": "The first stanza is one sentence held open across all five lines. Watch how the \"And\"s stack: \"And sorry I could not travel both / And be one traveler, long I stood / And looked down one as far as I could.\" The eye keeps moving even though the speaker doesn't. He is straining to see further than he can.\n\nThe last word of the stanza is \"undergrowth\". The road does not vanish into light or into a clearing. It bends and disappears into mess. Whatever this man is about to choose, the future of either path is already obscured at the moment he makes the call.",
+          "title": "As far as the eye can go",
+          "bodyMarkdown": "The traveller looks along a road until it bends out of sight. The effort is careful, but the view has a limit. Before any decision is made, the poem has shown us how little can be known from where we stand.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -454,7 +592,7 @@
           "id": "day1_page9_part_1",
           "type": "hidden_word_game",
           "orderIndex": 16,
-          "title": "Random-Words 1/3",
+          "title": "Random Words 1/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -471,7 +609,7 @@
           "id": "day1_page9_part_2",
           "type": "hidden_word_game",
           "orderIndex": 17,
-          "title": "Random-Words 2/3",
+          "title": "Random Words 2/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -488,7 +626,7 @@
           "id": "day1_page9_part_3",
           "type": "hidden_word_game",
           "orderIndex": 18,
-          "title": "Random-Words 3/3",
+          "title": "Random Words 3/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -505,7 +643,7 @@
           "id": "day1_page7_part_1",
           "type": "first_letter_game",
           "orderIndex": 19,
-          "title": "First-Letter 1/3",
+          "title": "First Letter 1/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -522,7 +660,7 @@
           "id": "day1_page7_part_2",
           "type": "first_letter_game",
           "orderIndex": 20,
-          "title": "First-Letter 2/3",
+          "title": "First Letter 2/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -539,7 +677,7 @@
           "id": "day1_page7_part_3",
           "type": "first_letter_game",
           "orderIndex": 21,
-          "title": "First-Letter 3/3",
+          "title": "First Letter 3/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -551,15 +689,31 @@
             "splitGamePart": 3,
             "splitGameCount": 3
           }
+        },
+        {
+          "id": "the_road_not_taken_day_1--editorial-reflection",
+          "type": "reflection",
+          "orderIndex": 22,
+          "title": "A thought to stay with",
+          "chunkIds": [],
+          "prompt": "Does the speaker seem eager to choose, or reluctant to lose a possibility?"
+        },
+        {
+          "id": "the_road_not_taken_day_1--editorial-completion",
+          "type": "completion",
+          "orderIndex": 23,
+          "title": "Before we continue",
+          "chunkIds": [],
+          "bodyMarkdown": "The road disappears round its bend. The next stanza turns towards the other one, carrying that limited knowledge with it."
         }
       ]
     },
     {
       "id": "the_road_not_taken_day_2",
       "sessionNumber": 2,
-      "title": "The Other Road",
+      "title": "The other road",
       "subtitle": "Day 2 of 4",
-      "focusSummary": "The speaker chooses, justifies the choice, and quietly admits the justification was wishful.",
+      "focusSummary": "Frost lived in England from 1912 to 1915, finding readers and fellow poets there before returning to the United States.",
       "orderIndex": 1,
       "metadata": {
         "estimatedMinutes": 10
@@ -569,7 +723,7 @@
           "id": "day2_page01_recap_intro",
           "type": "recap",
           "title": "A Look Back",
-          "bodyMarkdown": "Begin by returning briefly to the lines from yesterday.",
+          "bodyMarkdown": "Return to the earlier lines and hear how they lead into this passage.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -637,7 +791,7 @@
           "id": "day2_page04_whole_poem",
           "type": "poem_chunk",
           "title": "The Whole Poem",
-          "bodyMarkdown": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
+          "bodyMarkdown": "{{poem}}",
           "prompt": null,
           "chunkIds": [],
           "roundType": "readThrough",
@@ -670,8 +824,8 @@
           "id": "day2_page2",
           "type": "poet_background",
           "orderIndex": 6,
-          "title": "What Thomas Couldn't Hear",
-          "bodyMarkdown": "When Frost sent the poem to Edward Thomas, he expected him to laugh. Thomas read it as straight self-portraiture and took offence. He thought Frost was mocking him for indecisiveness, which Frost was, but with affection. The exchange of letters that followed is full of Frost backpedalling and Thomas refusing to be soothed.\n\nWithin months, Thomas, who had been wavering over whether to enlist in the First World War, signed up. He died at Arras in April 1917, killed by the blast of a shell on his first day in the line. Frost spent the rest of his life uneasy about the poem. He never quite admitted it had pushed Thomas in any direction, but he also never quite denied it.",
+          "title": "A life across the Atlantic",
+          "bodyMarkdown": "Frost lived in England from 1912 to 1915, finding readers and fellow poets there before returning to the United States. The New England voice we associate with him was already in conversation with poets and landscapes elsewhere.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -682,7 +836,7 @@
           "id": "day2_page5_part_1",
           "type": "last_word_game",
           "orderIndex": 7,
-          "title": "Last-Word 1/3",
+          "title": "Last Word 1/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -699,7 +853,7 @@
           "id": "day2_page5_part_2",
           "type": "last_word_game",
           "orderIndex": 8,
-          "title": "Last-Word 2/3",
+          "title": "Last Word 2/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -716,7 +870,7 @@
           "id": "day2_page5_part_3",
           "type": "last_word_game",
           "orderIndex": 9,
-          "title": "Last-Word 3/3",
+          "title": "Last Word 3/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -733,19 +887,19 @@
           "id": "day2_page4",
           "type": "commentary",
           "orderIndex": 10,
-          "title": "The Reason and Its Retraction",
-          "bodyMarkdown": "The speaker offers a reason. The other road is \"grassy and wanted wear\". You can almost hear him pleased with the phrase. Then the next two lines walk it back: \"Though as for that the passing there / Had worn them really about the same.\"\n\nRead those words slowly. \"Really about the same.\" That is the most damaging line in the poem to anyone who wants it to be a hymn to nonconformity. The speaker is telling you, plainly, that the two roads were equivalent. Whatever distinction he is going to claim later, he is admitting now, while standing at the fork, that he is making it up.",
+          "title": "An account under revision",
+          "bodyMarkdown": "The second road seems to have a better claim. Then the speaker qualifies the impression: the two have been worn much alike. We hear a mind noticing the weakness of its own first reason.\n\nThe grass seems to offer a reason, then the account of passing feet weakens it. The traveller is looking carefully enough to complicate the very evidence on which he wants to rely.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 45,
+          "estimatedSeconds": 110,
           "metadata": {}
         },
         {
           "id": "day2_page3_part_1",
           "type": "first_word_game",
           "orderIndex": 11,
-          "title": "First-Word 1/3",
+          "title": "First Word 1/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -762,7 +916,7 @@
           "id": "day2_page3_part_2",
           "type": "first_word_game",
           "orderIndex": 12,
-          "title": "First-Word 2/3",
+          "title": "First Word 2/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -779,7 +933,7 @@
           "id": "day2_page3_part_3",
           "type": "first_word_game",
           "orderIndex": 13,
-          "title": "First-Word 3/3",
+          "title": "First Word 3/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -796,8 +950,8 @@
           "id": "day2_page6",
           "type": "poem_background",
           "orderIndex": 14,
-          "title": "\"Perhaps\"",
-          "bodyMarkdown": "The whole stanza is hung on the smallest of hedges: \"having *perhaps* the better claim\". One word, easy to skim, doing enormous work. The speaker is not saying the road he took was better. He is saying it had, perhaps, the better claim, and then explaining that the claim was not really better at all.\n\nFrost's poems are full of these little softenings. He is a poet who almost never raises his voice. The drama happens in qualifiers and in second clauses, the things a casual reader skips on the way to the loud line.",
+          "title": "The comparison matters",
+          "bodyMarkdown": "The familiar ending gives one road a distinct identity. This stanza makes that identity less secure. Keeping both passages in mind allows the poem to remain more unsettled than a piece of advice about choosing boldly.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -859,8 +1013,8 @@
           "id": "day2_page8",
           "type": "commentary",
           "orderIndex": 18,
-          "title": "The Stanza's Shape",
-          "bodyMarkdown": "Watch the syntax fall. The first three lines lift the road up: \"the other, as just as fair\", \"the better claim\", \"grassy and wanted wear\". By the fourth line the lift starts to wobble, \"Though as for that\". By the fifth, it has been set back down: \"really about the same\".\n\nThe stanza itself enacts second thoughts. The speaker reaches for distinction, then gently puts the distinction away. By the end he has chosen and admitted the choice was arbitrary. Tomorrow's stanza will tell you what he plans to do with that admission.",
+          "title": "The little word perhaps",
+          "bodyMarkdown": "The hesitation is easy to pass over. It belongs to someone making a choice from an imperfect view, finding a reason and then testing it. The voice is most revealing when it lets certainty weaken.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -871,7 +1025,7 @@
           "id": "day2_page9_part_1",
           "type": "hidden_word_game",
           "orderIndex": 19,
-          "title": "Random-Words 1/3",
+          "title": "Random Words 1/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -888,7 +1042,7 @@
           "id": "day2_page9_part_2",
           "type": "hidden_word_game",
           "orderIndex": 20,
-          "title": "Random-Words 2/3",
+          "title": "Random Words 2/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -905,7 +1059,7 @@
           "id": "day2_page9_part_3",
           "type": "hidden_word_game",
           "orderIndex": 21,
-          "title": "Random-Words 3/3",
+          "title": "Random Words 3/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -922,7 +1076,7 @@
           "id": "day2_page7_part_1",
           "type": "first_letter_game",
           "orderIndex": 22,
-          "title": "First-Letter 1/3",
+          "title": "First Letter 1/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -939,7 +1093,7 @@
           "id": "day2_page7_part_2",
           "type": "first_letter_game",
           "orderIndex": 23,
-          "title": "First-Letter 2/3",
+          "title": "First Letter 2/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -956,7 +1110,7 @@
           "id": "day2_page7_part_3",
           "type": "first_letter_game",
           "orderIndex": 24,
-          "title": "First-Letter 3/3",
+          "title": "First Letter 3/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -968,15 +1122,31 @@
             "splitGamePart": 3,
             "splitGameCount": 3
           }
+        },
+        {
+          "id": "the_road_not_taken_day_2--editorial-reflection",
+          "type": "reflection",
+          "orderIndex": 25,
+          "title": "A thought to stay with",
+          "chunkIds": [],
+          "prompt": "What changes when the speaker qualifies the difference between the roads?"
+        },
+        {
+          "id": "the_road_not_taken_day_2--editorial-completion",
+          "type": "completion",
+          "orderIndex": 26,
+          "title": "Before we continue",
+          "chunkIds": [],
+          "bodyMarkdown": "A choice is being made, though the reasons remain uncertain. The next stanza gives both roads the same morning light."
         }
       ]
     },
     {
       "id": "the_road_not_taken_day_3",
       "sessionNumber": 3,
-      "title": "That Morning",
+      "title": "That morning",
       "subtitle": "Day 3 of 4",
-      "focusSummary": "The speaker promises to come back, then doubts himself in the same breath.",
+      "focusSummary": "Frost often begins with ordinary work, a boundary or a walk, then lets the scene grow difficult.",
       "orderIndex": 2,
       "metadata": {
         "estimatedMinutes": 10
@@ -986,7 +1156,7 @@
           "id": "day3_page01_recap_intro",
           "type": "recap",
           "title": "A Look Back",
-          "bodyMarkdown": "Begin by returning briefly to the lines from the last two sessions.",
+          "bodyMarkdown": "Return to the earlier lines and hear how they lead into this passage.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1108,7 +1278,7 @@
           "id": "day3_page04_whole_poem",
           "type": "poem_chunk",
           "title": "The Whole Poem",
-          "bodyMarkdown": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
+          "bodyMarkdown": "{{poem}}",
           "prompt": null,
           "chunkIds": [],
           "roundType": "readThrough",
@@ -1141,19 +1311,19 @@
           "id": "day3_page2",
           "type": "poet_background",
           "orderIndex": 9,
-          "title": "Gloucestershire, 1914",
-          "bodyMarkdown": "The two friends walked the lanes around Dymock, in Gloucestershire, almost daily. Frost called those walks the most fertile of his life. The lanes were old, narrow, and confusingly forked. Thomas knew the country better; Frost was the new arrival; both men were broke; both were trying to write themselves out of being middle-aged failures.\n\nThe poem comes out of that landscape, but it is also worth saying that Frost claimed not to be writing about any specific walk. He wrote it from New Hampshire, looking back on England. Memory is already at work in the making of the poem, not just in its plot.",
+          "title": "A poet of small departures",
+          "bodyMarkdown": "Frost often begins with ordinary work, a boundary or a walk, then lets the scene grow difficult. The plain setting here is enough to hold a question about all the other lives a person might have led.\n\nIn [“Stopping by Woods on a Snowy Evening”](https://poets.org/poem/stopping-woods-snowy-evening), another traveller pauses within a journey that must continue. Both poems give the pause its own life, long enough for something difficult to become audible.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 60,
+          "estimatedSeconds": 115,
           "metadata": {}
         },
         {
           "id": "day3_page5_part_1",
           "type": "last_word_game",
           "orderIndex": 10,
-          "title": "Last-Word 1/3",
+          "title": "Last Word 1/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1170,7 +1340,7 @@
           "id": "day3_page5_part_2",
           "type": "last_word_game",
           "orderIndex": 11,
-          "title": "Last-Word 2/3",
+          "title": "Last Word 2/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1187,7 +1357,7 @@
           "id": "day3_page5_part_3",
           "type": "last_word_game",
           "orderIndex": 12,
-          "title": "Last-Word 3/3",
+          "title": "Last Word 3/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1204,8 +1374,8 @@
           "id": "day3_page4",
           "type": "commentary",
           "orderIndex": 13,
-          "title": "The Untrodden Leaves",
-          "bodyMarkdown": "\"In leaves no step had trodden black.\" Stop on that. What does it mean for a leaf to be trodden black? A path that has been walked on through the autumn looks different from one that has not; the leaves on it are crushed, dark, mulched into the ground. Both of these paths, the speaker is saying, look untouched. Nobody has been down either of them this morning.\n\nThis is the second time the poem has told you the roads were equivalent. Stanza two said it about wear. Stanza three says it about the leaves underfoot. The speaker keeps insisting on this point, almost as if he is arguing with someone else's later version of the story.",
+          "title": "The fresh leaves",
+          "bodyMarkdown": "Both roads lie under leaves without a darkened tread. The new detail keeps their resemblance before us. It also makes the morning feel particular: a choice made before anyone else seems to have disturbed the scene.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1216,7 +1386,7 @@
           "id": "day3_page3_part_1",
           "type": "first_word_game",
           "orderIndex": 14,
-          "title": "First-Word 1/3",
+          "title": "First Word 1/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1233,7 +1403,7 @@
           "id": "day3_page3_part_2",
           "type": "first_word_game",
           "orderIndex": 15,
-          "title": "First-Word 2/3",
+          "title": "First Word 2/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1250,7 +1420,7 @@
           "id": "day3_page3_part_3",
           "type": "first_word_game",
           "orderIndex": 16,
-          "title": "First-Word 3/3",
+          "title": "First Word 3/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1267,12 +1437,12 @@
           "id": "day3_page6",
           "type": "poem_background",
           "orderIndex": 17,
-          "title": "\"Oh\"",
-          "bodyMarkdown": "The poem has one exclamation mark and it is here: \"Oh, I kept the first for another day!\" In a poem this restrained, that small \"Oh\" is loud. It is the sound of someone trying to cheer himself up.\n\nRead it that way and the next line lands harder. \"Yet knowing how way leads on to way, / I doubted if I should ever come back.\" The bright promise lasts one line. Then the speaker, in the same stanza, undoes it. He knows how this works. One road leads to another. You don't return.",
+          "title": "A promise to return",
+          "bodyMarkdown": "The speaker saves the first road for another day. Almost immediately, he admits how unlikely that return may be. One path leads onward, carrying us beyond the place where the earlier possibility still feels available.\n\nThe exclamation has a brief, almost cheerful confidence. The following doubt does not make it foolish; it lets us hear how easily a present intention can run up against the shape a life actually takes.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 60,
+          "estimatedSeconds": 115,
           "metadata": {}
         },
         {
@@ -1330,8 +1500,8 @@
           "id": "day3_page8",
           "type": "commentary",
           "orderIndex": 21,
-          "title": "\"Way Leads on to Way\"",
-          "bodyMarkdown": "\"Way leads on to way\" is the kind of plain phrase Frost loved. Five short words, all monosyllables, two of them the same word. It says nothing fancy and means everything. Once you go a little down a road, the road takes you further; the next decision is shaped by the one before it; you can't easily reverse.\n\nThe line is also the structural pivot of the poem. Until this point the speaker has been describing a single morning. From here on, his eye lifts towards the future. Tomorrow's stanza will look back from \"ages and ages hence\" at the morning we have just been standing in.",
+          "title": "One Road Leading to the Next",
+          "bodyMarkdown": "The repeated word lets the sentence keep travelling. The idea is familiar enough to sound almost casual: each choice changes where the next one can begin. The simple phrasing gives that recognition room to settle.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1342,7 +1512,7 @@
           "id": "day3_page9_part_1",
           "type": "hidden_word_game",
           "orderIndex": 22,
-          "title": "Random-Words 1/3",
+          "title": "Random Words 1/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1359,7 +1529,7 @@
           "id": "day3_page9_part_2",
           "type": "hidden_word_game",
           "orderIndex": 23,
-          "title": "Random-Words 2/3",
+          "title": "Random Words 2/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1376,7 +1546,7 @@
           "id": "day3_page9_part_3",
           "type": "hidden_word_game",
           "orderIndex": 24,
-          "title": "Random-Words 3/3",
+          "title": "Random Words 3/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1393,7 +1563,7 @@
           "id": "day3_page7_part_1",
           "type": "first_letter_game",
           "orderIndex": 25,
-          "title": "First-Letter 1/3",
+          "title": "First Letter 1/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1410,7 +1580,7 @@
           "id": "day3_page7_part_2",
           "type": "first_letter_game",
           "orderIndex": 26,
-          "title": "First-Letter 2/3",
+          "title": "First Letter 2/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1427,7 +1597,7 @@
           "id": "day3_page7_part_3",
           "type": "first_letter_game",
           "orderIndex": 27,
-          "title": "First-Letter 3/3",
+          "title": "First Letter 3/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1439,15 +1609,31 @@
             "splitGamePart": 3,
             "splitGameCount": 3
           }
+        },
+        {
+          "id": "the_road_not_taken_day_3--editorial-reflection",
+          "type": "reflection",
+          "orderIndex": 28,
+          "title": "A thought to stay with",
+          "chunkIds": [],
+          "prompt": "How does the promise to return sound beside the doubt that follows it?"
+        },
+        {
+          "id": "the_road_not_taken_day_3--editorial-completion",
+          "type": "completion",
+          "orderIndex": 29,
+          "title": "Before we continue",
+          "chunkIds": [],
+          "bodyMarkdown": "The morning is already becoming something to look back on. The last stanza imagines the voice that will tell its story."
         }
       ]
     },
     {
       "id": "the_road_not_taken_day_4",
       "sessionNumber": 4,
-      "title": "The Sigh",
+      "title": "The sigh",
       "subtitle": "Day 4 of 4",
-      "focusSummary": "The speaker imagines telling the story decades from now, and edits it as he tells it.",
+      "focusSummary": "The speaker has not reached old age within the poem.",
       "orderIndex": 3,
       "metadata": {
         "estimatedMinutes": 10
@@ -1457,7 +1643,7 @@
           "id": "day4_page01_recap_intro",
           "type": "recap",
           "title": "A Look Back",
-          "bodyMarkdown": "Begin by returning briefly to the lines from the last two sessions.",
+          "bodyMarkdown": "Return to the earlier lines and hear how they lead into this passage.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1579,7 +1765,7 @@
           "id": "day4_page04_whole_poem",
           "type": "poem_chunk",
           "title": "The Whole Poem",
-          "bodyMarkdown": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
+          "bodyMarkdown": "{{poem}}",
           "prompt": null,
           "chunkIds": [],
           "roundType": "readThrough",
@@ -1612,8 +1798,8 @@
           "id": "day4_page2",
           "type": "poem_background",
           "orderIndex": 9,
-          "title": "A Poem on a Mug",
-          "bodyMarkdown": "This stanza, ripped out of context, has decorated graduation cards, motivational posters, and corporate slide decks for over a century. The line about the road less travelled has become one of the most quoted in American verse, almost always read as a celebration of going your own way.\n\nFrost watched this happen for decades and rarely corrected anyone in public. He told friends and audiences that almost no one understood who the poem was actually about, or what was being teased. He may have enjoyed the joke too much to spoil it.",
+          "title": "A future telling",
+          "bodyMarkdown": "The speaker has not reached old age within the poem. He imagines a later version of himself recounting this morning. The future story is already taking shape while the choice is still close.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1624,7 +1810,7 @@
           "id": "day4_page5_part_1",
           "type": "last_word_game",
           "orderIndex": 10,
-          "title": "Last-Word 1/3",
+          "title": "Last Word 1/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1641,7 +1827,7 @@
           "id": "day4_page5_part_2",
           "type": "last_word_game",
           "orderIndex": 11,
-          "title": "Last-Word 2/3",
+          "title": "Last Word 2/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1658,7 +1844,7 @@
           "id": "day4_page5_part_3",
           "type": "last_word_game",
           "orderIndex": 12,
-          "title": "Last-Word 3/3",
+          "title": "Last Word 3/3",
           "bodyMarkdown": "The last word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1675,8 +1861,8 @@
           "id": "day4_page4",
           "type": "commentary",
           "orderIndex": 13,
-          "title": "\"With a Sigh\"",
-          "bodyMarkdown": "The whole reading of the poem turns on three words: \"with a sigh\". A sigh of what? A sigh of contentment, looking back on a brave road taken? A sigh of regret, looking back on the road not? The poem itself does not say. Many readers want it to be the first. The mood of the rest of the stanza, with its wistful \"ages and ages hence\", leans the other way.\n\nWhat is certain is that the speaker is not sighing now. He is predicting that he will sigh, decades from now, when he tells the story. The future telling is already coloured. He is composing the legend of himself in advance.",
+          "title": "A sigh of what?",
+          "bodyMarkdown": "The sigh could carry regret, satisfaction, tenderness or a mixture no single word quite names. Its uncertainty matters. The poem supplies the breath and lets us listen for its feeling.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1687,7 +1873,7 @@
           "id": "day4_page3_part_1",
           "type": "first_word_game",
           "orderIndex": 14,
-          "title": "First-Word 1/3",
+          "title": "First Word 1/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1704,7 +1890,7 @@
           "id": "day4_page3_part_2",
           "type": "first_word_game",
           "orderIndex": 15,
-          "title": "First-Word 2/3",
+          "title": "First Word 2/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1721,7 +1907,7 @@
           "id": "day4_page3_part_3",
           "type": "first_word_game",
           "orderIndex": 16,
-          "title": "First-Word 3/3",
+          "title": "First Word 3/3",
           "bodyMarkdown": "The first word of each line is missing. Restore it, then say the full line.",
           "prompt": null,
           "chunkIds": [
@@ -1738,8 +1924,8 @@
           "id": "day4_page6",
           "type": "poet_background",
           "orderIndex": 17,
-          "title": "\"A Tricky Poem\"",
-          "bodyMarkdown": "Frost said many things about this poem over the years, almost all of them designed to keep it slippery. He liked to warn audiences in advance that it was a tricky poem before he read it aloud, and then read it perfectly straight.\n\nHe sometimes introduced it as a joke about a friend who could never make up his mind on a walk. Then he would read it. Then the audience would clap as if he had said something inspirational. Then he would smile and move on to the next poem.",
+          "title": "Another road through memory",
+          "bodyMarkdown": "In Wordsworth’s [daffodils poem](https://poets.org/poem/i-wandered-lonely-cloud), the past returns unexpectedly. Frost’s speaker is already rehearsing how the past might sound. Both poems let an ordinary walk continue in the mind.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
@@ -1801,19 +1987,19 @@
           "id": "day4_page8",
           "type": "commentary",
           "orderIndex": 21,
-          "title": "What the Last Line Is Doing",
-          "bodyMarkdown": "\"I took the one less traveled by, / And that has made all the difference.\" Set this against the lines you learned on Day 2: \"the passing there / Had worn them really about the same.\" The speaker has, in his old-age retelling, promoted himself. He has become a man who once chose the rarer road. The poem on the page knows he didn't.\n\nThis is not a poem about taking the road less travelled. It is a poem about how we tell ourselves the stories of our lives, and how the telling, with the years and the sighs, slowly edits the truth. That is the poem the world keeps forgetting it learned.",
+          "title": "The difference in the story",
+          "bodyMarkdown": "The last claim sits beside those earlier likenesses between the roads. The gap can suggest self-dramatisation, but it can also hold the real weight of a decision whose consequences cannot be compared. We have only the life that was lived.\n\nThe unchosen road is protected from disappointment, and also from discovery. Because it has never been travelled, it can remain available to the imagination in a way the actual road cannot.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
-          "estimatedSeconds": 45,
+          "estimatedSeconds": 120,
           "metadata": {}
         },
         {
           "id": "day4_page9_part_1",
           "type": "hidden_word_game",
           "orderIndex": 22,
-          "title": "Random-Words 1/3",
+          "title": "Random Words 1/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1830,7 +2016,7 @@
           "id": "day4_page9_part_2",
           "type": "hidden_word_game",
           "orderIndex": 23,
-          "title": "Random-Words 2/3",
+          "title": "Random Words 2/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1847,7 +2033,7 @@
           "id": "day4_page9_part_3",
           "type": "hidden_word_game",
           "orderIndex": 24,
-          "title": "Random-Words 3/3",
+          "title": "Random Words 3/3",
           "bodyMarkdown": "Restore the missing words wherever they appear in the chunk.",
           "prompt": null,
           "chunkIds": [
@@ -1864,7 +2050,7 @@
           "id": "day4_page7_part_1",
           "type": "first_letter_game",
           "orderIndex": 25,
-          "title": "First-Letter 1/3",
+          "title": "First Letter 1/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1881,7 +2067,7 @@
           "id": "day4_page7_part_2",
           "type": "first_letter_game",
           "orderIndex": 26,
-          "title": "First-Letter 2/3",
+          "title": "First Letter 2/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1898,7 +2084,7 @@
           "id": "day4_page7_part_3",
           "type": "first_letter_game",
           "orderIndex": 27,
-          "title": "First-Letter 3/3",
+          "title": "First Letter 3/3",
           "bodyMarkdown": "Only the first letter of each word is shown. Use those initials to recall the full text.",
           "prompt": null,
           "chunkIds": [
@@ -1915,13 +2101,21 @@
           "id": "day4_page10",
           "type": "completion",
           "orderIndex": 28,
-          "title": "The Poem You Now Carry",
-          "bodyMarkdown": "You now know twenty lines that most people only think they know. You know that the roads were the same; that the speaker said so twice; that he promised to come back and didn't believe his own promise; that the famous final line is a future story he has decided to tell with a sigh.\n\nWhen you next catch yourself telling someone how a choice you made years ago \"made all the difference\", who is doing the telling? The you who was there on the morning, or the you who is sighing about it now?",
+          "title": "Where we leave the poem",
+          "bodyMarkdown": "The roads remain together in the poem even after the traveller leaves. Its title keeps the untravelled one beside the story of the choice.",
           "prompt": null,
           "chunkIds": [],
           "roundType": null,
           "estimatedSeconds": 60,
           "metadata": {}
+        },
+        {
+          "id": "the_road_not_taken_day_4--editorial-reflection",
+          "type": "reflection",
+          "orderIndex": 29,
+          "title": "A thought to stay with",
+          "chunkIds": [],
+          "prompt": "What kind of sigh do you hear on this reading?"
         }
       ]
     }
@@ -1954,160 +2148,160 @@
       "stanzaId": "stanza_1",
       "orderIndex": 0,
       "stanzaOrderIndex": 0,
-      "text": "Two roads diverged in a yellow wood,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_1_line_2",
       "stanzaId": "stanza_1",
       "orderIndex": 1,
       "stanzaOrderIndex": 1,
-      "text": "And sorry I could not travel both",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_1_line_3",
       "stanzaId": "stanza_1",
       "orderIndex": 2,
       "stanzaOrderIndex": 2,
-      "text": "And be one traveler, long I stood",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_1_line_4",
       "stanzaId": "stanza_1",
       "orderIndex": 3,
       "stanzaOrderIndex": 3,
-      "text": "And looked down one as far as I could",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 9
     },
     {
       "id": "stanza_1_line_5",
       "stanzaId": "stanza_1",
       "orderIndex": 4,
       "stanzaOrderIndex": 4,
-      "text": "To where it bent in the undergrowth;",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_2_line_1",
       "stanzaId": "stanza_2",
       "orderIndex": 5,
       "stanzaOrderIndex": 0,
-      "text": "Then took the other, as just as fair,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_2_line_2",
       "stanzaId": "stanza_2",
       "orderIndex": 6,
       "stanzaOrderIndex": 1,
-      "text": "And having perhaps the better claim,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 6
     },
     {
       "id": "stanza_2_line_3",
       "stanzaId": "stanza_2",
       "orderIndex": 7,
       "stanzaOrderIndex": 2,
-      "text": "Because it was grassy and wanted wear;",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_2_line_4",
       "stanzaId": "stanza_2",
       "orderIndex": 8,
       "stanzaOrderIndex": 3,
-      "text": "Though as for that the passing there",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_2_line_5",
       "stanzaId": "stanza_2",
       "orderIndex": 9,
       "stanzaOrderIndex": 4,
-      "text": "Had worn them really about the same,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_3_line_1",
       "stanzaId": "stanza_3",
       "orderIndex": 10,
       "stanzaOrderIndex": 0,
-      "text": "And both that morning equally lay",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 6
     },
     {
       "id": "stanza_3_line_2",
       "stanzaId": "stanza_3",
       "orderIndex": 11,
       "stanzaOrderIndex": 1,
-      "text": "In leaves no step had trodden black.",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_3_line_3",
       "stanzaId": "stanza_3",
       "orderIndex": 12,
       "stanzaOrderIndex": 2,
-      "text": "Oh, I kept the first for another day!",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_3_line_4",
       "stanzaId": "stanza_3",
       "orderIndex": 13,
       "stanzaOrderIndex": 3,
-      "text": "Yet knowing how way leads on to way,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_3_line_5",
       "stanzaId": "stanza_3",
       "orderIndex": 14,
       "stanzaOrderIndex": 4,
-      "text": "I doubted if I should ever come back.",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_4_line_1",
       "stanzaId": "stanza_4",
       "orderIndex": 15,
       "stanzaOrderIndex": 0,
-      "text": "I shall be telling this with a sigh",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_4_line_2",
       "stanzaId": "stanza_4",
       "orderIndex": 16,
       "stanzaOrderIndex": 1,
-      "text": "Somewhere ages and ages hence:",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 5
     },
     {
       "id": "stanza_4_line_3",
       "stanzaId": "stanza_4",
       "orderIndex": 17,
       "stanzaOrderIndex": 2,
-      "text": "Two roads diverged in a wood, and I—",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 8
     },
     {
       "id": "stanza_4_line_4",
       "stanzaId": "stanza_4",
       "orderIndex": 18,
       "stanzaOrderIndex": 3,
-      "text": "I took the one less traveled by,",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     },
     {
       "id": "stanza_4_line_5",
       "stanzaId": "stanza_4",
       "orderIndex": 19,
       "stanzaOrderIndex": 4,
-      "text": "And that has made all the difference.",
-      "metadata": {}
+      "metadata": {},
+      "wordCount": 7
     }
   ]
 }

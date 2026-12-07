@@ -39,6 +39,11 @@ def test_catalogue_refresh_retains_versions_and_validates_round_trip(db: Session
         guide = db.scalars(select(Guide).where(Guide.external_id == info["id"], Guide.version == 0)).one()
         assert guide.content_version == info["version"]
         validation = validate_guide(guide)
+        if source["poem"].get("textSource") == "reader":
+            # Without the private edition text Studio can only wait for it.
+            blocking = {i["code"] for i in validation["issues"] if i["severity"] == "blocking"}
+            assert blocking == {"edition_text_missing"}, (path, validation["issues"])
+            continue
         assert validation["blockingCount"] == 0, (path, validation["issues"])
         result = build_guided_plan(guide)
         assert validate_json_schema(result, "guided-plan.schema.json") == []

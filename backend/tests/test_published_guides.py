@@ -17,6 +17,18 @@ PUBLISHED_GUIDES = sorted((ROOT / 'exports/curated_poems').glob('*/guided_plan.j
 def test_published_app_guide_imports_and_preserves_external_ids(client, path):
     source = json.loads(path.read_text())
     assert source['guide']['status'] in {'approved', 'exported'}
+    if source['poem'].get('textSource') == 'reader':
+        # A reader-text guide ships no poem words, and Studio cannot approve
+        # it again until an editor pastes the private edition text.
+        assert validate_json_schema(source, 'guided-plan-v3.schema.json') == []
+        assert 'text' not in source['poem']
+        assert all('text' not in line for line in source['lines'])
+        imported = client.post('/api/import/guide', json=source)
+        assert imported.status_code == 200, imported.text
+        refused = approve(client, f"/api/guides/{imported.json()['id']}/approve")
+        assert refused.status_code >= 400
+        assert 'edition_text_missing' in refused.text
+        return
     assert validate_json_schema(source, 'guided-plan.schema.json') == []
     editorial_path = ROOT / 'guides/json' / f'{path.parent.name}.json'
     if editorial_path.is_symlink():

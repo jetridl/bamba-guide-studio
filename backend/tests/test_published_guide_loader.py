@@ -59,8 +59,17 @@ def test_loads_every_published_guide_as_approved(db: Session) -> None:
 
     assert sorted(report.loaded) == sorted(path.parent.name for path in PUBLISHED.glob("*/guided_plan.json"))
     assert report.failed == []
-    statuses = db.scalars(select(Guide.status).where(Guide.version == 0)).all()
-    assert statuses and set(statuses) == {"approved"}
+    reader = {
+        json.loads(path.read_text())["guide"]["id"]
+        for path in PUBLISHED.glob("*/guided_plan.json")
+        if json.loads(path.read_text())["poem"].get("textSource") == "reader"
+    }
+    rows = db.execute(select(Guide.external_id, Guide.status).where(Guide.version == 0)).all()
+    statuses = {guide_id: status for guide_id, status in rows}
+    # A reader-text guide waits as a draft until an editor adds the private
+    # edition text; every other published guide arrives approved.
+    assert statuses and {s for p, s in statuses.items() if p not in reader} == {"approved"}
+    assert {statuses[p] for p in reader} <= {"draft"}
 
 
 def test_second_load_keeps_studio_edits(db: Session, tmp_path: Path) -> None:
