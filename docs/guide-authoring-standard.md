@@ -66,6 +66,8 @@ A Journey has its own continuous movement. Its introduction establishes the comp
 
 ## Sources and editorial records
 
+A poem still in copyright gets a reader-text guide: the student adds the poem and the guide carries no poem words. Follow [writing a reader-text guide](reader-text-guide-notes.md) as well as this standard.
+
 Choose one reliable edition for the poem. Preserve its wording, punctuation, lineation and stanza divisions. Do not silently replace it with a different web transcription. Store edition and source information in poem metadata or accompanying editorial notes; store contextual sources in guide metadata or editorial notes. Reader-facing links belong where they contribute to the reading.
 
 Use libraries, author archives, scholarly editions, museums, original publications and established poetry institutions. Check the actual source passage behind a factual claim. Search results help locate sources; they do not replace them. A recording or celebrity reading is not required for any guide to work.

@@ -261,6 +261,33 @@ See [exports/README.md](exports/README.md) for the naming rules and the app chec
 
 See [the integration spec](docs/flutter-guided-plan-json-integration-spec.md) for the full contract.
 
+### Reader-text guides
+
+A poem still in copyright ships without its words: the student adds the text in the app, which
+matches it against a fingerprint. Authoring: [writing a reader-text guide](docs/reader-text-guide-notes.md).
+
+- Such a guide exports `schemaVersion: 3` (`schemas/guided-plan-v3.schema.json`, a copy of the app's
+  schema) with `poem.textSource: "reader"`, a `readerText` fingerprint and per-line `wordCount` /
+  `edgeNumbers`, and no `poem.text` or `lines[].text`. Bundled guides keep exporting version 2.
+- Import and Refresh accept version 3 inputs. Open **Poem text** in the guide's actions menu to set the
+  edition name, an optional source link (https on `www.poetryfoundation.org` or `poetryfoundation.org`)
+  and the **edition text**: the poem as students hold it, one line per line, a blank line between
+  stanzas, `## ` before a stanza title. An edition that does not match the input's fingerprint is
+  refused unless you choose to rebuild the fingerprint.
+- The edition text is private. It lives only in the database (`poems.edition_text`) and is used to
+  check the fingerprint, scan for quotations and fill the preview. It is never exported, published,
+  logged or listed. Never commit a copyrighted poem's text to any repository, issue or test fixture.
+- Validation runs every check of bamba's copyright brief (`docs/studio/copyright-validation.md`) on the
+  guide as it exports, so approval, export and publish refuse a guide with any of them: `quotes_poem`
+  (four or more consecutive poem words in any reader-facing field or metadata; the title is exempt),
+  `initials_key`, placeholder errors, `whole_poem_body`, `reader_text_stale` / `line_shape_stale`,
+  `edition_line_count` / `edition_unusable`, `source_link_host`, `schema`, and text under `poem` or
+  `lines`. Publish re-checks the exact file it writes. Journey validation applies `journey_quotes_poem`
+  to every Journey that includes a reader-text poem.
+- The checks come from `backend/app/services/reader_text/bamba_words.py`, vendored unchanged (except the
+  fold-table path) from bamba's `tool/reader_text/`. `backend/tests/test_reader_text_vectors.py`
+  reproduces bamba's shared vectors; copy `vectors.json` again whenever the module is updated.
+
 ## Editorial Workflow: Guided Journeys
 
 1. Open **Journeys** in the top bar and choose **New Journey**.

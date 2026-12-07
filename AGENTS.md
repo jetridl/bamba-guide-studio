@@ -49,7 +49,8 @@ Do not replace this with Next.js, Prisma, or SQLite unless the user explicitly a
   laptop; review, text edits, approval and publishing must work on a phone.
 - Match Bamba’s warm, calm, literary design.
 - Never create a generic admin dashboard aesthetic.
-- JSON export must match `schemas/guided-plan.schema.json`.
+- JSON export must match `schemas/guided-plan.schema.json`, or `schemas/guided-plan-v3.schema.json` for a reader-text guide (no poem words; see README "Reader-text guides").
+- Never export, publish, log or list a poem's private edition text, and never commit a copyrighted poem's text.
 - Review import must match `schemas/guide-review.schema.json`.
 - Preserve stable external IDs when editing/importing/exporting.
 - Preserve user-authored content unless the user explicitly accepts a review suggestion.
