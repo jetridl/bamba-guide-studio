@@ -7,12 +7,12 @@ function names(people: (Person | null | undefined)[]) {
 /**
  * Who worked on this version: written by, marked in review by, approved by,
  * published by. The publisher reads it before publishing; whoever wrote or
- * handed over a version does not approve it.
+ * marked a version in review does not approve it, unless they are an admin.
  */
 export function AttributionLine({ item, className }: { item: Attribution; className?: string }) {
   const parts = [
     item.contributors?.length ? `Written by ${names(item.contributors)}` : null,
-    item.submittedBy ? `handed over by ${item.submittedBy.name}` : null,
+    item.submittedBy ? `marked in review by ${item.submittedBy.name}` : null,
     item.approvedBy ? `approved by ${item.approvedBy.name}` : null,
     item.publishedBy ? `published by ${item.publishedBy.name}` : null,
   ].filter(Boolean) as string[]

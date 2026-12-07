@@ -21,7 +21,7 @@ export const ROLE_LABELS: Record<Role, string> = { editor: "Editor", publisher: 
 export const ROLE_HINTS: Record<Role, string> = {
   editor: "Writes and edits guides and Journeys, leaves notes, and approves other people's work.",
   publisher: "Also publishes, downloads, imports files, refreshes from disk and restores older versions.",
-  admin: "Also adds people and sets their roles.",
+  admin: "Also adds people and sets their roles, and approves their own work.",
 }
 
 /** True when the role includes the minimum role. Each role can do what the one before it can. */
@@ -29,7 +29,15 @@ export function hasRole(role: Role | null | undefined, minimum: Role): boolean {
   return Boolean(role && RANK[role] >= RANK[minimum])
 }
 
-type AuthState = { me: Me; canPublish: boolean; isAdmin: boolean; reload: () => void }
+type AuthState = {
+  me: Me
+  canPublish: boolean
+  isAdmin: boolean
+  // Outside the two-person rule: writes, marks in review, approves and
+  // publishes alone. Mirrors may_approve_own_work in the backend.
+  approvesOwnWork: boolean
+  reload: () => void
+}
 
 const AuthContext = createContext<AuthState | null>(null)
 
@@ -106,7 +114,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
   return (
     <AuthContext.Provider
-      value={{ me, canPublish: hasRole(me.role, "publisher"), isAdmin: hasRole(me.role, "admin"), reload: load }}
+      value={{
+        me,
+        canPublish: hasRole(me.role, "publisher"),
+        isAdmin: hasRole(me.role, "admin"),
+        approvesOwnWork: hasRole(me.role, "admin"),
+        reload: load,
+      }}
     >
       {children}
     </AuthContext.Provider>

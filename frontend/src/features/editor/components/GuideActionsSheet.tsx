@@ -9,6 +9,7 @@ import { THEME_LABELS, useTheme } from "@/lib/theme"
 import { formatVersionTimestamp, versionName } from "@/features/editor/guideHelpers"
 import type { GuideDetail, GuideVersionSummary } from "@/lib/types"
 import { statusLabel } from "@/components/bamba/pills"
+import { approvalCopy } from "@/lib/approvalCopy"
 import { useAuth } from "@/lib/auth"
 
 /**
@@ -41,7 +42,7 @@ export function GuideActionsSheet({
   const [view, setView] = useState<"menu" | "versions">("menu")
   const { choice, cycle } = useTheme()
   const isLatest = guide.version === 0
-  const { canPublish } = useAuth()
+  const { canPublish, approvesOwnWork } = useAuth()
   // An edit drops the approval, so the file waits until the editor approves again.
   const approved = guide.status === "approved" || guide.status === "exported"
 
@@ -101,7 +102,7 @@ export function GuideActionsSheet({
       key: "mark-in-review",
       icon: Eye,
       title: "Mark in review",
-      description: "Hand it over: a second editor approves it",
+      description: approvalCopy(approvesOwnWork).handOver,
       disabled: guide.status !== "draft",
       disabledHint: guide.status === "draft" ? undefined : "Only a draft can go into review",
       onSelect: () => {

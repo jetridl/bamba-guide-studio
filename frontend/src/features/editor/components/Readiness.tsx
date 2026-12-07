@@ -5,6 +5,7 @@ import { ActionButton } from "@/components/bamba/Button"
 import { Sheet } from "@/components/bamba/Sheet"
 import { ListSurface } from "@/components/bamba/Surface"
 import { isPublished, type ReadinessCheck } from "@/features/editor/guideHelpers"
+import { approvalCopy } from "@/lib/approvalCopy"
 import { useAuth } from "@/lib/auth"
 import type { GuideDetail } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -119,7 +120,7 @@ export function PublishSheet({
   const approved = guide.status === "approved" || guide.status === "exported"
   const left = unsettled(checks).length
   const published = isPublished(guide)
-  const { canPublish } = useAuth()
+  const { canPublish, approvesOwnWork } = useAuth()
   return (
     <Sheet
       open={open}
@@ -168,7 +169,7 @@ export function PublishSheet({
       <div className="mt-5 flex flex-col gap-2.5">
         {!approved && guide.status !== "in_review" ? (
           <p className="text-center text-[13px] leading-relaxed text-bamba-hint">
-            Mark the guide in review from the actions menu. A second editor then approves it.
+            {approvalCopy(approvesOwnWork).fromMenu}
           </p>
         ) : null}
         {!approved && guide.status === "in_review" && guide.youWorkedOnThis ? (

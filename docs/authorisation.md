@@ -46,8 +46,8 @@ Review notes are signed with the signed-in person's name.
 
 ### The activity log
 
-**Activity** (in the account menu, top right) lists who started, edited, handed
-over, approved, published, downloaded, imported, refreshed or restored what, every
+**Activity** (in the account menu, top right) lists who started, edited, marked in
+review, approved, published, downloaded, imported, refreshed or restored what, every
 note added, closed or reopened, and every change to users. A run of edits by one
 person to one item within half an hour is one line. Everyone with a role can read it.
 

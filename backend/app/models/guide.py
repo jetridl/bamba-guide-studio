@@ -112,7 +112,7 @@ class Guide(Base, TimestampMixin):
     import_snapshot_json: Mapped[dict[str, Any] | None] = mapped_column(json_type)
     # Who worked on the current version, by email. Contributors (everyone who
     # changed this version) and submitted_by (who marked it in review) may not
-    # approve it: a second editor does.
+    # approve it: a second editor does, unless they are an admin.
     contributors_json: Mapped[list[str]] = mapped_column(json_type, default=list, nullable=False)
     submitted_by: Mapped[str | None] = mapped_column(String, nullable=True)
     approved_by: Mapped[str | None] = mapped_column(String, nullable=True)

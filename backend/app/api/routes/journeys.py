@@ -200,9 +200,10 @@ def approve(journey_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, A
     if journey.status == "exported":
         return detail(journey)
     if journey.status != "in_review":
-        # One editor writes and marks the Journey in review; a second editor approves it.
-        raise HTTPException(status_code=409, detail="Mark the Journey in review first. "
-                            "A second editor approves what the writer hands over.")
+        # One editor writes and marks the Journey in review; a second editor
+        # approves it, or the writer themselves when they are an admin.
+        raise HTTPException(status_code=409,
+                            detail="Mark the Journey in review first, the step before approval.")
     check_second_editor(journey.contributors_json, journey.submitted_by, "Journey")
     require_notes_closed(len(open_notes(journey)))
     result = validation(db, journey)

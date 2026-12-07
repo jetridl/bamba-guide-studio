@@ -1,4 +1,5 @@
 import type { NoteTarget } from "@/components/ReviewNotes"
+import { approvalCopy } from "@/lib/approvalCopy"
 import type { GuideDetail, GuidePage, GuideSession, PageType, ReviewComment, ValidationResult } from "@/lib/types"
 
 export const PAGE_TYPES: PageType[] = [
@@ -174,7 +175,9 @@ export function readinessChecks(
   guide: GuideDetail,
   validation: ValidationResult | null,
   comments: ReviewComment[],
+  approvesOwnWork: boolean,
 ): ReadinessCheck[] {
+  const copy = approvalCopy(approvesOwnWork)
   const blocking = (validation?.issues ?? []).filter((issue) => issue.severity === "blocking")
   const schemaIssues = blocking.filter((issue) => SCHEMA_CODES.has(issue.code))
   const commentIssues = blocking.filter((issue) => issue.code === COMMENT_CODE)
@@ -192,8 +195,8 @@ export function readinessChecks(
       detail: approved
         ? undefined
         : guide.status === "in_review"
-          ? "A second editor approves it when the rest is settled"
-          : "Mark it in review, then a second editor approves it",
+          ? copy.inReviewNext
+          : copy.draftNext,
     },
     {
       key: "schema",

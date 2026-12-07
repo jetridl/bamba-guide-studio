@@ -171,7 +171,8 @@ def mark_in_review(db: Session, guide: Guide) -> dict[str, Any]:
 def approve_guide(db: Session, guide: Guide, *, from_file: bool = False) -> dict[str, Any]:
     """Approve the working copy.
 
-    One editor writes and marks the guide in review; a second editor approves it.
+    One editor writes and marks the guide in review; a second editor approves
+    it, or the writer themselves when they are an admin (see may_approve_own_work).
     So approval needs the in-review step and every review note closed (accepted,
     resolved or dismissed). `from_file` approves a file that was approved before
     Studio loaded it, where only validation applies.
@@ -184,7 +185,7 @@ def approve_guide(db: Session, guide: Guide, *, from_file: bool = False) -> dict
         if guide.status != "in_review":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Mark the guide in review first. A second editor approves what the writer hands over.",
+                detail="Mark the guide in review first, the step before approval.",
             )
         check_second_editor(guide.contributors_json, guide.submitted_by, "guide")
         from app.services.review_notes import require_notes_closed

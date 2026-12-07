@@ -133,7 +133,7 @@ function GuideOverview({
   banners: React.ReactNode
 }) {
   const approved = guide.status === "approved" || guide.status === "exported"
-  // A draft goes into review first; a second editor approves it there.
+  // A draft goes into review first; it is approved there.
   const drafting = !approved && guide.status !== "in_review"
   const { canPublish } = useAuth()
   // Someone who cannot publish still opens the sheet to see where the guide stands.

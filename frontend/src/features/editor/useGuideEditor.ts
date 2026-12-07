@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { api } from "@/lib/api"
+import { useAuth } from "@/lib/auth"
 import type {
   GuideDetail,
   GuidePage,
@@ -44,6 +45,7 @@ function restore(map: PendingMap, entries: [string, Record<string, unknown>][]) 
 
 export function useGuideEditor(guideId: string) {
   const navigate = useNavigate()
+  const { approvesOwnWork } = useAuth()
   const [guide, setGuide] = useState<GuideDetail | null>(null)
   const [versions, setVersions] = useState<GuideVersionSummary[]>([])
   const [comments, setComments] = useState<ReviewComment[]>([])
@@ -264,13 +266,14 @@ export function useGuideEditor(guideId: string) {
   const readOnly = Boolean(guide && guide.version > 0)
   const unanswered = useMemo(() => openComments(comments), [comments])
   const checks = useMemo(
-    () => (guide ? readinessChecks(guide, validation, comments) : []),
-    [comments, guide, validation],
+    () => (guide ? readinessChecks(guide, validation, comments, approvesOwnWork) : []),
+    [approvesOwnWork, comments, guide, validation],
   )
   const ready = checks.length > 0 && checks.every((check) => check.ok)
   // One editor writes and marks the guide in review; a second editor approves it.
   const canApprove = Boolean(
-    // ...and never the person who wrote this version or handed it over.
+    // ...and never the person who wrote this version or marked it in review,
+    // unless they are an admin, for whom the backend reports youWorkedOnThis false.
     guide && !readOnly && guide.status === "in_review" && !guide.youWorkedOnThis &&
       checks.filter((check) => check.key !== "approved").every((check) => check.ok),
   )

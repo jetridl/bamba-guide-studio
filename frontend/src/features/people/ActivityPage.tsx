@@ -14,7 +14,7 @@ const VERBS: Record<string, string> = {
   edited: "edited",
   imported: "imported",
   imported_review: "imported a review of",
-  marked_in_review: "handed over",
+  marked_in_review: "marked",
   approved: "approved",
   published: "published",
   downloaded: "downloaded",
@@ -31,8 +31,8 @@ const VERBS: Record<string, string> = {
   changed_user: "changed",
 }
 
-// Words that follow the item's name: "Ana handed over The Tyger for review".
-const AFTER: Record<string, string> = { marked_in_review: " for review" }
+// Words that follow the item's name: "Ana marked The Tyger in review".
+const AFTER: Record<string, string> = { marked_in_review: " in review" }
 
 type Filter = "all" | "guide" | "journey" | "user"
 

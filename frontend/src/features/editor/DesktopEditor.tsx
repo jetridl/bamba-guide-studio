@@ -165,7 +165,8 @@ export function DesktopEditor({
             Approve
           </ActionButton>
         ) : (
-          // The writer hands the draft over; a second editor approves it.
+          // The writer marks the draft in review; a second editor approves it,
+          // or the writer themselves when they are an admin.
           <ActionButton variant="primary" size="compact" disabled={editor.readOnly} onClick={editor.markInReview}>
             Mark in review
           </ActionButton>

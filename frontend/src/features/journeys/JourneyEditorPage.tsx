@@ -31,6 +31,7 @@ import { GuideStatusPill, NotPublishedPill, Pill, statusLabel } from "@/componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { THEME_LABELS, useTheme } from "@/lib/theme"
 import { useIsPhone } from "@/lib/useMediaQuery"
+import { approvalCopy } from "@/lib/approvalCopy"
 import { useAuth } from "@/lib/auth"
 import type { NewReviewNote, ReviewComment } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -86,7 +87,7 @@ export function JourneyEditorPage() {
   const [menuView, setMenuView] = useState<"menu" | "versions" | "version">("menu")
   const [versions, setVersions] = useState<JourneyVersionSummary[]>([])
   const [shownVersion, setShownVersion] = useState<JourneyVersionDetail | null>(null)
-  const { canPublish } = useAuth()
+  const { canPublish, approvesOwnWork } = useAuth()
   const { choice, cycle } = useTheme()
 
   const refreshValidation = useCallback(async (id: string) => {
@@ -311,8 +312,10 @@ export function JourneyEditorPage() {
   const published = journey.publishedVersion != null && journey.version <= journey.publishedVersion
   const publishable =
     canPublish && saved && !dirty && !published && ["approved", "exported"].includes(journey.status)
-  // Whoever wrote this version or handed it over does not approve it.
+  // Whoever wrote this version or marked it in review does not approve it.
+  // An admin does: the backend reports youWorkedOnThis false for them.
   const ownWork = Boolean(journey.youWorkedOnThis)
+  const copy = approvalCopy(approvesOwnWork)
   // The next step in the same order as a guide: mark in review, approve, publish.
   const stage =
     journey.status === "draft"
@@ -713,7 +716,7 @@ export function JourneyEditorPage() {
                 key: "review",
                 icon: Eye,
                 title: "Mark in review",
-                description: "Hand it over: a second editor approves it",
+                description: copy.handOver,
                 disabled: busy || dirty || lockedByExport || !saved || journey.status !== "draft",
                 disabledHint: dirty ? "Save your changes first" : undefined,
                 onSelect: () => {
@@ -725,7 +728,7 @@ export function JourneyEditorPage() {
                 key: "approve",
                 icon: Check,
                 title: "Approve",
-                description: "A second editor approves the Journey once it is in review",
+                description: copy.journeyApprove,
                 disabled:
                   busy || dirty || lockedByExport || !saved || journey.status !== "in_review" || openNotes > 0 || ownWork,
                 disabledHint: dirty
