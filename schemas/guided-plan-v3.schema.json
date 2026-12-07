@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bamba.local/schemas/guided-plan-v3.schema.json",
+  "title": "Bamba Guided Plan (v3: bundled or reader-supplied text)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "guide",
+    "poem",
+    "stanzas",
+    "lines",
+    "chunks",
+    "sessions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 3
+    },
+    "guide": {
+      "type": "object",
+      "required": [
+        "id",
+        "poemId",
+        "title",
+        "version",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "poemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "in_review",
+            "approved",
+            "exported"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "poem": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "author",
+        "textSource"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "coverImage": {
+          "type": "object",
+          "required": [
+            "path",
+            "alt"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*\\.(png|jpg|jpeg|webp)$"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "textSource": {
+          "type": "string",
+          "enum": [
+            "bundled",
+            "reader"
+          ]
+        },
+        "readerText": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "wordCount",
+            "sha256",
+            "hints",
+            "edition"
+          ],
+          "properties": {
+            "algorithm": {
+              "type": "string",
+              "const": "bamba-words-v1"
+            },
+            "wordCount": {
+              "type": "integer",
+              "minimum": 20
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hints": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lineIds",
+                  "hint"
+                ],
+                "properties": {
+                  "lineIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "hint": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{4}$"
+                  }
+                }
+              }
+            },
+            "edition": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The edition students hold, e.g. the IEB Grade 12 English HL prescribed poetry anthology 2026-2028. Shown as the source."
+            },
+            "sourceLink": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "url",
+                "label"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://[^/]+/"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": "Optional. Only for a page whose text matches the edition word for word. Its host must be on the app allowlist."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "textSource": {
+                "const": "reader"
+              }
+            },
+            "required": [
+              "textSource"
+            ]
+          },
+          "then": {
+            "required": [
+              "readerText"
+            ],
+            "not": {
+              "required": [
+                "text"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "text"
+            ],
+            "not": {
+              "required": [
+                "readerText"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "stanzas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "orderIndex"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stanzaId",
+          "orderIndex",
+          "stanzaOrderIndex"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stanzaId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stanzaOrderIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "wordCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "edgeNumbers": {
+            "type": "string",
+            "enum": [
+              "start",
+              "end",
+              "both"
+            ]
+          }
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "orderIndex",
+          "lineIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lineIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "sessionNumber",
+          "title",
+          "orderIndex",
+          "pages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sessionNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "focusSummary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orderIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/page"
+            }
+          },
+          "chunkIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pageType": {
+      "type": "string",
+      "enum": [
+        "intro",
+        "context",
+        "poet_background",
+        "poem_background",
+        "recap",
+        "poem_chunk",
+        "commentary",
+        "first_word_game",
+        "first_letter_game",
+        "last_word_game",
+        "first_last_word_game",
+        "hidden_word_game",
+        "reflection",
+        "completion",
+        "recap_previous",
+        "whole_poem",
+        "full_chunk_typing_game"
+      ]
+    },
+    "roundType": {
+      "type": "string",
+      "enum": [
+        "readThrough",
+        "firstWord",
+        "firstLetter",
+        "lastWord",
+        "firstAndLast",
+        "hiddenWord",
+        "fullChunkTyping"
+      ]
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "orderIndex"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/pageType"
+        },
+        "orderIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bodyMarkdown": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chunkIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "roundType": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/roundType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimatedSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "description": "Version 3 adds guides whose poem text the reader supplies (reader-text-spec.md). A bundled guide is version 2 with schemaVersion 3 and textSource 'bundled'. A reader-text guide carries no poem words: no poem.text, no lines[].text, and reader-facing prose that quotes the poem only through placeholders.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "poem": {
+            "properties": {
+              "textSource": {
+                "const": "reader"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lines": {
+            "items": {
+              "required": [
+                "wordCount"
+              ],
+              "not": {
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "lines": {
+            "items": {
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

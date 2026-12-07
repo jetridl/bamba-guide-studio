@@ -20,3 +20,13 @@ def validate_json_schema(payload: dict[str, Any], schema_name: str) -> list[str]
     validator = Draft202012Validator(load_schema(schema_name))
     errors = sorted(validator.iter_errors(payload), key=lambda error: list(error.path))
     return [f"{'/'.join(str(part) for part in error.path) or '$'}: {error.message}" for error in errors]
+
+
+def guide_schema_name(payload: dict[str, Any]) -> str:
+    """The guided-plan schema for a guide's schemaVersion: 1, 2 or 3 (reader-supplied text)."""
+    version = payload.get("schemaVersion")
+    if version == 3:
+        return "guided-plan-v3.schema.json"
+    if version == 2:
+        return "guided-plan.schema.json"
+    return "guided-plan-v1.schema.json"
