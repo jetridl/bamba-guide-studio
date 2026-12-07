@@ -105,6 +105,29 @@ def _issue(code: str, message: str, target_type: str, target_id: str) -> dict[st
             "targetType": target_type, "targetId": target_id}
 
 
+def _reader_text_issues(journey: Journey) -> list[dict[str, Any]]:
+    """Journey introductions, notes and closings must not quote a reader-text poem."""
+    from app.services.reader_text.bamba_words import scan_journey
+
+    editions: dict[str, str] = {}
+    issues: list[dict[str, Any]] = []
+    for item in journey.poems:
+        poem = item.poem
+        if poem.text_source != "reader":
+            continue
+        if not poem.edition_text:
+            issues.append(_issue("journey_edition_missing",
+                                 f"{poem.title} needs its edition text in Studio, so this Journey can be checked "
+                                 "for quotations.", "poem", poem.external_id))
+            continue
+        editions[poem.external_id] = poem.edition_text
+    if editions:
+        for raw in scan_journey(payload(journey), editions):
+            issues.append({**_issue(raw["code"], f"{raw['message']} Use your own words.", "journey",
+                                    journey.external_id), "field": raw["target"]})
+    return issues
+
+
 def validation(db: Session, journey: Journey) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     if not journey.introduction_json:
@@ -129,6 +152,7 @@ def validation(db: Session, journey: Journey) -> dict[str, Any]:
     if not issues:
         issues = [_issue("schema", message, "journey", journey.external_id)
                   for message in validate_json_schema(payload(journey), "journey.schema.json")]
+    issues.extend(_reader_text_issues(journey))
     # As for guides: an open blocking note stops export and publishing.
     for note in journey.review_comments:
         if note.status == "open" and note.severity == "blocking":

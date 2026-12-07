@@ -62,6 +62,23 @@ def poem_to_dict(poem: Poem) -> dict[str, Any]:
         "metadata": poem.metadata_json or {},
         **({"coverImage": poem.cover_image_json} if poem.cover_image_json else {}),
         "chunks": [chunk_to_dict(chunk) for chunk in sorted(poem.chunks, key=chunk_sort_key)],
+        **reader_text_to_dict(poem),
+    }
+
+
+def reader_text_to_dict(poem: Poem) -> dict[str, Any]:
+    """Text source and edition fields for the guide editor.
+
+    editionText is private: it goes only to the editor of one guide (this
+    detail), never into lists, exports, published files or logs.
+    """
+    reader = poem.text_source == "reader"
+    return {
+        "textSource": poem.text_source or "bundled",
+        "editionName": poem.edition_name,
+        "sourceLink": poem.source_link_json,
+        "editionText": poem.edition_text if reader else None,
+        "hasFingerprint": bool(poem.reader_text_json),
     }
 
 
@@ -156,6 +173,7 @@ def guide_summary_to_dict(guide: Guide) -> dict[str, Any]:
         "status": guide.status,
         "poemTitle": guide.poem.title,
         "poemAuthor": guide.poem.author,
+        "textSource": guide.poem.text_source or "bundled",
         "sessionCount": len(guide.sessions),
         "updatedAt": guide.updated_at.isoformat() if guide.updated_at else None,
     }

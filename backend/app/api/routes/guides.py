@@ -36,6 +36,7 @@ from app.services.activity import record
 from app.services.new_guide import NewGuideInput, build_payload
 from app.services.publish_service import published_versions
 from app.services.content_inputs import refresh_guides
+from app.services.reader_text_service import ReaderTextInput, RenderInput, render_preview, update_reader_text
 from app.services.serialization import guide_group_summary_to_dict, guide_to_dict, guide_version_to_dict
 
 router = APIRouter()
@@ -100,6 +101,18 @@ def get_guide_versions(guide_id: uuid.UUID, db: Session = Depends(get_db)) -> li
 @router.patch("/guides/{guide_id}")
 def update_guide(guide_id: uuid.UUID, payload: GuidePatch, db: Session = Depends(get_db)) -> dict[str, Any]:
     return patch_guide(db, get_guide_or_404(db, guide_id), payload)
+
+
+@router.put("/guides/{guide_id}/reader-text")
+def put_reader_text(guide_id: uuid.UUID, payload: ReaderTextInput, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Text source, edition name, private edition text and source link of the guide's poem."""
+    return update_reader_text(db, get_guide_or_404(db, guide_id), payload)
+
+
+@router.post("/guides/{guide_id}/render-placeholders")
+def render_placeholders(guide_id: uuid.UUID, payload: RenderInput, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Placeholders filled from the poem, for the editor's preview only. Nothing is stored."""
+    return {"texts": render_preview(get_guide_or_404(db, guide_id), payload.texts)}
 
 
 @router.delete("/guides/{guide_id}", status_code=status.HTTP_204_NO_CONTENT,

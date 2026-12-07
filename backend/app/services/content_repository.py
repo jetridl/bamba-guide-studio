@@ -83,7 +83,14 @@ def _export_files() -> dict[str, Path]:
     ):
         for document in sorted(root.glob(f"*/{filename}")):
             data = json.loads(document.read_text(encoding="utf-8"))
-            errors = validate_json_schema(data, schema)
+            document_schema = schema
+            if kind == "curated_poems" and data.get("schemaVersion") == 3:
+                document_schema = "guided-plan-v3.schema.json"
+                # A reader-text guide never carries the poem's words, whatever else passed.
+                if (data["poem"].get("textSource") == "reader"
+                        and ("text" in data["poem"] or any("text" in line for line in data["lines"]))):
+                    raise ValueError(f"Reader-text guide contains poem text: {document.parent.name}")
+            errors = validate_json_schema(data, document_schema)
             if errors or data[key]["status"] not in {"approved", "exported"}:
                 raise ValueError(f"Cannot sync invalid or unapproved export: {document.name} in {document.parent.name}")
             if kind == "curated_poems":

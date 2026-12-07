@@ -7,11 +7,13 @@ from sqlalchemy.orm import Session
 
 from app.models import Guide, GuidePage, GuideSession, PoemChunk
 from app.services.chunk_ordering import chunk_sort_key
-from app.services.json_schema import validate_json_schema
+from app.services.json_schema import guide_schema_name, validate_json_schema
 from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type
 
 
 def build_guided_plan(guide: Guide) -> dict[str, Any]:
+    if guide.poem.text_source == "reader":
+        return _reader_text_plan(guide)
     chunks = sorted(guide.poem.chunks, key=chunk_sort_key)
     sessions = sorted(guide.sessions, key=lambda session: session.order_index)
     return {
@@ -71,13 +73,86 @@ def prepare_export(guide: Guide) -> dict[str, Any]:
 
     payload = build_guided_plan(guide)
     payload["guide"]["status"] = "exported"
-    schema_errors = validate_json_schema(payload, "guided-plan.schema.json")
+    schema_errors = validate_json_schema(payload, guide_schema_name(payload))
     if schema_errors:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={"message": "Export JSON does not match schema.", "errors": schema_errors},
         )
+    if guide.poem.text_source == "reader":
+        _check_reader_text_payload(guide, payload)
     return payload
+
+
+def _check_reader_text_payload(guide: Guide, payload: dict[str, Any]) -> None:
+    """Re-run the copyright checks on the exact payload that will be written.
+
+    A reader-text guide never carries poem words: refuse any key named text
+    under poem or lines, whatever validation said before.
+    """
+    from app.services.reader_text.edition import reader_text_issues
+
+    if "text" in payload.get("poem", {}) or any("text" in line for line in payload.get("lines", [])):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A reader-text guide must not contain the poem's text. Nothing was exported.",
+        )
+    if not guide.poem.edition_text:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Add the edition text first: Studio checks the guide against it before export.",
+        )
+    issues = reader_text_issues(payload, guide.poem.edition_text)
+    if issues:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"message": "Guide has blocking reader-text issues.", "issues": issues},
+        )
+
+
+def _reader_text_plan(guide: Guide) -> dict[str, Any]:
+    """Schema version 3 with textSource "reader": the poem's shape and fingerprint, never its words.
+
+    The edition text is private and is not read here. Line word counts, edge
+    numbers and the fingerprint are stored values; validation checks that they
+    equal what the edition produces.
+    """
+    poem = guide.poem
+    structure = poem.structure_json or _poem_structure(guide, sorted(poem.chunks, key=chunk_sort_key))
+    lines = [{key: value for key, value in line.items() if key != "text"} for line in structure.get("lines", [])]
+    reader_text: dict[str, Any] = {key: value for key, value in (poem.reader_text_json or {}).items()
+                                   if key in {"algorithm", "wordCount", "sha256", "hints"}}
+    if poem.edition_name:
+        reader_text["edition"] = poem.edition_name
+    if poem.source_link_json:
+        reader_text["sourceLink"] = dict(poem.source_link_json)
+    sessions = sorted(guide.sessions, key=lambda session: session.order_index)
+    return {
+        "schemaVersion": 3,
+        "guide": {
+            "id": guide.external_id,
+            "poemId": poem.external_id,
+            "title": guide.title,
+            "version": guide.content_version,
+            "status": guide.status,
+            **({"description": guide.description} if guide.description is not None else {}),
+            "metadata": guide.metadata_json or {},
+        },
+        "poem": {
+            "id": poem.external_id,
+            "title": poem.title,
+            "author": poem.author,
+            "year": poem.year,
+            "metadata": poem.metadata_json or {},
+            **({"coverImage": poem.cover_image_json} if poem.cover_image_json else {}),
+            "textSource": "reader",
+            "readerText": reader_text,
+        },
+        "stanzas": [dict(stanza) for stanza in structure.get("stanzas", [])],
+        "lines": lines,
+        "chunks": [dict(chunk) for chunk in structure.get("chunks", [])],
+        "sessions": [_session_json(session) for session in sessions],
+    }
 
 
 def _poem_structure(guide: Guide, chunks: list[PoemChunk]) -> dict[str, Any]:

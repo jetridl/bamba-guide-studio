@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import re
 from collections import Counter
 from typing import Any
 
 from app.models import Guide, GuidePage, GuideSession
 from app.services.export_service import build_guided_plan
-from app.services.json_schema import validate_json_schema
+from app.services.json_schema import guide_schema_name, validate_json_schema
 from app.services.page_types import APP_UNSUPPORTED_PAGE_TYPES, CHUNK_SCOPED_PAGE_TYPES, GAME_PAGE_ROUND_TYPES
 
 TEXT_PAGE_TYPES = {
@@ -25,6 +26,8 @@ def validate_guide(guide: Guide) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     _schema_issues(guide, issues)
     _editorial_issues(guide, issues)
+    if guide.poem.text_source == "reader":
+        _reader_text_issues(guide, issues)
     blocking_count = len([issue for issue in issues if issue["severity"] == "blocking"])
     return {"valid": blocking_count == 0, "blockingCount": blocking_count, "issues": issues}
 
@@ -35,7 +38,7 @@ def _schema_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
     except Exception as exc:
         issues.append(_issue("blocking", "export_build_failed", str(exc), "guide", guide.external_id))
         return
-    for message in validate_json_schema(payload, "guided-plan.schema.json"):
+    for message in validate_json_schema(payload, guide_schema_name(payload)):
         issues.append(_issue("blocking", "schema", message, "guide", guide.external_id))
 
 
@@ -46,7 +49,7 @@ def _editorial_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
         issues.append(_issue("blocking", "missing_poem_id", "Missing poem id.", "guide", guide.external_id))
     if not guide.poem.title:
         issues.append(_issue("blocking", "missing_poem_title", "Missing poem title.", "guide", guide.external_id))
-    if not guide.poem.text:
+    if guide.poem.text_source != "reader" and not guide.poem.text:
         issues.append(_issue("blocking", "missing_poem_text", "Missing poem text.", "guide", guide.external_id))
     if not guide.sessions:
         issues.append(_issue("blocking", "no_sessions", "Guide has no sessions.", "guide", guide.external_id))
@@ -73,6 +76,46 @@ def _editorial_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
                         comment.field,
                     )
                 )
+
+
+_TARGET = re.compile(r"^(page|session|chunk|stanza|line)\[(.+?)\](?:\.(.+))?$")
+
+
+def _reader_text_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
+    """Copyright and fingerprint checks for a reader-text guide. All are blocking.
+
+    They run on the guide exactly as it exports, against the private edition text.
+    """
+    from app.services.reader_text.edition import reader_text_issues
+
+    poem = guide.poem
+    if not (poem.edition_name or "").strip():
+        issues.append(_issue("blocking", "edition_name_missing",
+                             "Name the edition students hold, such as their anthology.", "poem", poem.external_id,
+                             "editionName"))
+    if not poem.edition_text:
+        issues.append(_issue("blocking", "edition_text_missing",
+                             "Edition text needed. Paste the poem as students hold it, so Studio can check the guide.",
+                             "poem", poem.external_id, "editionText"))
+        return
+    try:
+        plan = build_guided_plan(guide)
+    except Exception:
+        return  # _schema_issues reports export_build_failed.
+    for raw in reader_text_issues(plan, poem.edition_text):
+        target_type, target_id, field = _issue_target(raw["target"], guide)
+        issues.append(_issue("blocking", raw["code"], raw["message"], target_type, target_id, field))
+
+
+def _issue_target(target: str, guide: Guide) -> tuple[str, str | None, str | None]:
+    """Turn the reader-text checker's target ("page[id].bodyMarkdown", "guide.title", "poem") into Studio's."""
+    match = _TARGET.match(target)
+    if match:
+        return match.group(1), match.group(2), match.group(3)
+    head, _, rest = target.partition(".")
+    if head == "poem":
+        return "poem", guide.poem.external_id, rest or None
+    return "guide", guide.external_id, rest or None
 
 
 def _validate_session(session: GuideSession, chunk_ids: set[str], issues: list[dict[str, Any]]) -> None:

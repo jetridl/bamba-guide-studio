@@ -24,7 +24,7 @@ from app.services.content_repository import _git, publication_lock, repository_c
 from app.services.guide_versions import comparable as guide_content
 from app.services.journey_loader import JourneyLoadReport, load_journey_file, load_journey_folders
 from app.services.journey_versions import comparable as journey_content
-from app.services.json_schema import validate_json_schema
+from app.services.json_schema import guide_schema_name, validate_json_schema
 from app.services.published_guides import LoadReport, load_guide_files, load_guide_folder
 
 logger = logging.getLogger(__name__)
@@ -65,7 +65,10 @@ def _published_cover(kind: str, data: dict[str, Any], name: str) -> Path | None:
 def _stage(kind: str, path: Path) -> Path:
     data = json.loads(path.read_text(encoding="utf-8"))
     key = "guide" if kind == "guides" else "journey"
-    schema = "guided-plan.schema.json" if kind == "guides" else "journey.schema.json"
+    # Guide inputs are schemaVersion 2, or 3 for a reader-text poem (no poem words).
+    schema = "journey.schema.json"
+    if kind == "guides":
+        schema = guide_schema_name(data) if data.get("schemaVersion") == 3 else "guided-plan.schema.json"
     errors = validate_json_schema(data, schema)
     if errors:
         raise ValueError(f"the input does not match the schema ({errors[0]}).")

@@ -40,6 +40,20 @@ class Poem(Base, TimestampMixin):
     cover_image_json: Mapped[dict[str, Any] | None] = mapped_column(json_type)
     structure_json: Mapped[dict[str, Any] | None] = mapped_column(json_type)
 
+    # "bundled": the guide ships the poem's text (schemaVersion 2).
+    # "reader": the student adds the text; the guide ships only its fingerprint (schemaVersion 3).
+    text_source: Mapped[str] = mapped_column(String, nullable=False, default="bundled", server_default="bundled")
+    # The edition students hold, shown as the source (readerText.edition).
+    edition_name: Mapped[str | None] = mapped_column(String)
+    # Optional {"url", "label"} on an allowlisted host (readerText.sourceLink).
+    source_link_json: Mapped[dict[str, Any] | None] = mapped_column(json_type)
+    # readerText's algorithm, wordCount, sha256 and hints, as authored or built in Studio.
+    reader_text_json: Mapped[dict[str, Any] | None] = mapped_column(json_type)
+    # PRIVATE. The editor's copy of a reader-text poem. Used for the fingerprint,
+    # the quotation checks and the preview only: never exported, published,
+    # logged or listed. Deferred, so list queries never load it.
+    edition_text: Mapped[str | None] = mapped_column(Text, deferred=True)
+
     sections: Mapped[list[PoemSection]] = relationship(
         back_populates="poem", cascade="all, delete-orphan", order_by="PoemSection.order_index"
     )

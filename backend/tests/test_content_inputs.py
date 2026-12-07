@@ -250,3 +250,24 @@ def test_local_inputs_do_not_enable_laptop_publishing(
     assert response.json()["sourceRevision"] is None
     assert publisher.sync_content()["state"] == "disabled"
     assert input_cover("guides", "the_tyger_guide_v1", 3, "cover.png").is_file()
+
+
+def test_refresh_loads_a_reader_text_input_and_checks_the_stored_edition(client: TestClient, editor: Path) -> None:
+    from test_reader_text import EDITION, one_word_changed, reader_payload
+
+    data = reader_payload()
+    data["guide"]["status"] = "in_review"
+    push(editor, data, "inputs/guides/bamba-test-text--the-ladder/guided_plan.json")
+    result = client.post("/api/guides/refresh").json()
+    assert result["failed"] == [], result
+    guide = next(item for item in client.get("/api/guides").json() if item["externalId"] == "the_ladder_guide")
+    assert guide["textSource"] == "reader"
+    assert client.put(f"/api/guides/{guide['id']}/reader-text",
+                      json={"textSource": "reader", "editionText": EDITION}).status_code == 200
+
+    newer = reader_payload(one_word_changed())
+    newer["guide"].update(version=2, status="in_review")
+    push(editor, newer, "inputs/guides/bamba-test-text--the-ladder/guided_plan.json")
+    assert client.post("/api/guides/refresh").json()["failed"] == []
+    issues = client.get(f"/api/guides/{guide['id']}/validate").json()["issues"]
+    assert "reader_text_stale" in {issue["code"] for issue in issues}

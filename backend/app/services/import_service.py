@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Guide, GuidePage, GuideSession, Poem, PoemChunk, PoemSection
-from app.services.json_schema import validate_json_schema
+from app.services.json_schema import guide_schema_name, validate_json_schema
 from app.services.page_types import derive_round_type
 from app.services.serialization import guide_to_dict
 
@@ -54,8 +54,7 @@ def add_saved_version(db: Session, payload: dict[str, Any], poem: Poem) -> Guide
 
 
 def check_guide_schema(payload: dict[str, Any]) -> None:
-    schema_name = "guided-plan.schema.json" if payload.get("schemaVersion") == 2 else "guided-plan-v1.schema.json"
-    schema_errors = validate_json_schema(payload, schema_name)
+    schema_errors = validate_json_schema(payload, guide_schema_name(payload))
     if schema_errors:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -66,8 +65,17 @@ def check_guide_schema(payload: dict[str, Any]) -> None:
 def upsert_poem(db: Session, payload: dict[str, Any]) -> Poem:
     """Create or update the poem, its sections and its chunks. Chunks are never deleted."""
     structure = None
-    if payload.get("schemaVersion") == 2:
+    poem_data = payload["poem"]
+    poem = db.scalar(select(Poem).where(Poem.external_id == poem_data["id"]))
+    reader = poem_data.get("textSource") == "reader"
+    if payload.get("schemaVersion") in {2, 3}:
         structure = {key: payload[key] for key in ("stanzas", "lines", "chunks")}
+        if reader:
+            # A reader-text input has no words. Chunk text, for the editor's preview
+            # only, comes from the edition Studio holds when it still fits the lines.
+            private = _edition_line_texts(poem, payload["lines"])
+            payload = {**payload, "lines": [{**line, "text": private.get(line["id"], "")}
+                                            for line in payload["lines"]]}
         line_by_id = {line["id"]: line for line in payload["lines"]}
         if len(line_by_id) != len(payload["lines"]):
             raise HTTPException(status_code=422, detail="Line IDs must be unique.")
@@ -82,15 +90,24 @@ def upsert_poem(db: Session, payload: dict[str, Any]) -> Poem:
             converted.append({**chunk, "sectionId": lines[0]["stanzaId"],
                               "text": "\n".join(line["text"] for line in lines)})
         payload = {**payload, "chunks": converted}
-    poem_data = payload["poem"]
-    poem = db.scalar(select(Poem).where(Poem.external_id == poem_data["id"]))
     if poem is None:
         poem = Poem(external_id=poem_data["id"])
         db.add(poem)
     poem.structure_json = structure
     poem.title = poem_data["title"]
     poem.author = poem_data["author"]
-    poem.text = poem_data["text"]
+    poem.text = poem_data.get("text") or ""
+    poem.text_source = "reader" if reader else "bundled"
+    if reader:
+        reader_text = poem_data["readerText"]
+        poem.reader_text_json = {key: reader_text[key] for key in ("algorithm", "wordCount", "sha256", "hints")}
+        poem.edition_name = reader_text.get("edition")
+        poem.source_link_json = reader_text.get("sourceLink")
+        # The private edition_text stays: validation compares it with the new fingerprint.
+    else:
+        poem.reader_text_json = None
+        poem.edition_name = None
+        poem.source_link_json = None
     poem.year = poem_data.get("year")
     poem.metadata_json = poem_data.get("metadata") or {}
     poem.cover_image_json = poem_data.get("coverImage")
@@ -99,6 +116,19 @@ def upsert_poem(db: Session, payload: dict[str, Any]) -> Poem:
     section_by_external_id = _reconstruct_sections(db, poem, payload["chunks"])
     _upsert_chunks(db, poem, section_by_external_id, payload["chunks"])
     return poem
+
+
+def _edition_line_texts(poem: Poem | None, lines: list[dict[str, Any]]) -> dict[str, str]:
+    """The stored edition's text for each line ID, or nothing when the edition no longer fits."""
+    from app.services.reader_text.edition import edition_lines
+
+    if poem is None or not poem.edition_text:
+        return {}
+    texts = edition_lines(poem.edition_text)
+    ordered = sorted(lines, key=lambda line: line["orderIndex"])
+    if len(texts) != len(ordered):
+        return {}
+    return {line["id"]: text for line, text in zip(ordered, texts)}
 
 
 def _fill_guide(db: Session, guide: Guide, poem: Poem, payload: dict[str, Any]) -> None:
