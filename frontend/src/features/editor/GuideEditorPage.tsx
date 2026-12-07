@@ -8,6 +8,7 @@ import { PhoneEditor } from "@/features/editor/PhoneEditor"
 import { EditorSkeleton } from "@/features/editor/components/EditorSkeleton"
 import { GuideActionsSheet } from "@/features/editor/components/GuideActionsSheet"
 import { PublishSheet } from "@/features/editor/components/Readiness"
+import { ReaderTextSheet } from "@/features/editor/components/ReaderTextSheet"
 import { isDailyChunksId, knownPageId } from "@/features/editor/guideHelpers"
 import { useGuideEditor } from "@/features/editor/useGuideEditor"
 import { useIsPhone } from "@/lib/useMediaQuery"
@@ -23,6 +24,7 @@ export function GuideEditorPage() {
   const editor = useGuideEditor(guideId)
   const [actionsOpen, setActionsOpen] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
+  const [poemTextOpen, setPoemTextOpen] = useState(false)
 
   const selectedPageId = useMemo(() => {
     if (!rest.startsWith(PAGES_PREFIX)) return null
@@ -131,6 +133,14 @@ export function GuideEditorPage() {
         onExport={() => void editor.exportGuide()}
         onMarkInReview={() => editor.markInReview()}
         onSelectVersion={(versionGuideId) => navigate(`/guides/${versionGuideId}`)}
+        onOpenPoemText={() => setPoemTextOpen(true)}
+      />
+      <ReaderTextSheet
+        open={poemTextOpen}
+        onOpenChange={setPoemTextOpen}
+        guide={guide}
+        readOnly={editor.readOnly}
+        onSave={editor.saveReaderText}
       />
       <PublishSheet
         open={publishOpen}

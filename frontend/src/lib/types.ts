@@ -10,6 +10,7 @@ export type GuideSummary = {
   status: GuideStatus
   poemTitle: string
   poemAuthor: string
+  textSource?: TextSource
   sessionCount: number
   updatedAt?: string | null
   savedVersions?: number[]
@@ -29,6 +30,18 @@ export type GuideVersionSummary = {
   status: GuideStatus
   isLatest: boolean
   timestamp?: string | null
+}
+
+export type TextSource = "bundled" | "reader"
+
+export type SourceLink = { url: string; label: string }
+
+export type ReaderTextUpdate = {
+  textSource: TextSource
+  editionName?: string | null
+  editionText?: string | null
+  sourceLink?: SourceLink | null
+  rebuildFingerprint?: boolean
 }
 
 export type GuideStatus = "draft" | "in_review" | "approved" | "exported"
@@ -93,6 +106,13 @@ export type GuideDetail = {
     year?: number | null
     metadata: Record<string, unknown>
     chunks: PoemChunk[]
+    /** "bundled" ships the poem's words; "reader": the student adds them (schema version 3). */
+    textSource: TextSource
+    editionName?: string | null
+    sourceLink?: SourceLink | null
+    /** Private: the editor's copy of a reader-text poem. Never exported. */
+    editionText?: string | null
+    hasFingerprint: boolean
   }
   sessions: GuideSession[]
   reviewSummary: {

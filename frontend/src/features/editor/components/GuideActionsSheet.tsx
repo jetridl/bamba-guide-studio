@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowLeft, Check, Download, Eye, FileJson, History, Save, SunMoon } from "lucide-react"
+import { ArrowLeft, BookLock, Check, Download, Eye, FileJson, History, Save, SunMoon } from "lucide-react"
 
 import { ActionList, type ActionItem } from "@/components/bamba/ActionList"
 import { ActionButton } from "@/components/bamba/Button"
@@ -25,6 +25,7 @@ export function GuideActionsSheet({
   onExport,
   onMarkInReview,
   onSelectVersion,
+  onOpenPoemText,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -35,6 +36,7 @@ export function GuideActionsSheet({
   onExport: () => void
   onMarkInReview: () => void
   onSelectVersion: (guideId: string) => void
+  onOpenPoemText: () => void
 }) {
   const [view, setView] = useState<"menu" | "versions">("menu")
   const { choice, cycle } = useTheme()
@@ -80,6 +82,21 @@ export function GuideActionsSheet({
             onRestoreLatest()
           },
         },
+    {
+      key: "poem-text",
+      icon: BookLock,
+      title: "Poem text",
+      description:
+        guide.poem.textSource === "reader"
+          ? guide.poem.editionText
+            ? `The reader adds it · ${guide.poem.editionName ?? "edition not named"}`
+            : "The reader adds it · edition text needed"
+          : "Bundled with the guide",
+      onSelect: () => {
+        close()
+        onOpenPoemText()
+      },
+    },
     {
       key: "mark-in-review",
       icon: Eye,

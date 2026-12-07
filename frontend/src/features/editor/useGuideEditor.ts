@@ -8,6 +8,7 @@ import type {
   GuideVersionSummary,
   NewReviewNote,
   PublishResult,
+  ReaderTextUpdate,
   ReviewComment,
   ValidationResult,
 } from "@/lib/types"
@@ -244,6 +245,22 @@ export function useGuideEditor(guideId: string) {
     })
   }, [guide, runAction])
 
+  /** Save the poem's text source and edition. Resolves to a message when it was not saved. */
+  const saveReaderText = useCallback(
+    async (payload: ReaderTextUpdate): Promise<string | null> => {
+      if (!guide) return null
+      if (!(await flush())) return UNSAVED
+      try {
+        setGuide(await api.putReaderText(guide.id, payload))
+        void refreshValidation(guide.id)
+        return null
+      } catch (caught) {
+        return caught instanceof Error ? caught.message : "Could not save the poem text."
+      }
+    },
+    [flush, guide, refreshValidation],
+  )
+
   const readOnly = Boolean(guide && guide.version > 0)
   const unanswered = useMemo(() => openComments(comments), [comments])
   const checks = useMemo(
@@ -302,6 +319,7 @@ export function useGuideEditor(guideId: string) {
       void runAction(() => api.setCommentStatus(commentId, status)),
     publishGuide,
     exportGuide,
+    saveReaderText,
     saveCurrentVersion,
     restoreAsLatest,
   }

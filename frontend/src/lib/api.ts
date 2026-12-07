@@ -4,6 +4,7 @@ import type {
   GuideSummary,
   GuideVersionSummary,
   PublishResult,
+  ReaderTextUpdate,
   RefreshResult,
   ActivityEntry,
   NewGuide,
@@ -121,6 +122,14 @@ export const api = {
     request<{ ok: boolean }>(`/guides/${guideId}/sessions/reorder`, {
       method: "POST",
       body: JSON.stringify({ items }),
+    }),
+  putReaderText: (guideId: string, payload: ReaderTextUpdate) =>
+    request<GuideDetail>(`/guides/${guideId}/reader-text`, { method: "PUT", body: JSON.stringify(payload) }),
+  /** Placeholders filled from the poem, for the preview only. */
+  renderPlaceholders: (guideId: string, texts: (string | null)[]) =>
+    request<{ texts: (string | null)[] }>(`/guides/${guideId}/render-placeholders`, {
+      method: "POST",
+      body: JSON.stringify({ texts }),
     }),
   validateGuide: (guideId: string) => request<ValidationResult>(`/guides/${guideId}/validate`),
   markInReview: (guideId: string) =>
