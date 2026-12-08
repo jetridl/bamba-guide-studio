@@ -7,7 +7,12 @@ from typing import Any
 from app.models import Guide, GuidePage, GuideSession
 from app.services.export_service import build_guided_plan
 from app.services.json_schema import guide_schema_name, validate_json_schema
-from app.services.page_types import APP_UNSUPPORTED_PAGE_TYPES, CHUNK_SCOPED_PAGE_TYPES, GAME_PAGE_ROUND_TYPES
+from app.services.page_types import (
+    APP_UNSUPPORTED_PAGE_TYPES,
+    CHUNK_SCOPED_PAGE_TYPES,
+    GAME_PAGE_ROUND_TYPES,
+    is_whole_poem_page,
+)
 
 TEXT_PAGE_TYPES = {
     "intro",
@@ -181,6 +186,7 @@ def _validate_runs(pages: list[GuidePage], issues: list[dict[str, Any]]) -> None
 def _validate_page(page: GuidePage, chunk_ids: set[str], issues: list[dict[str, Any]]) -> None:
     effective_chunk_ids = _effective_chunk_ids(page)
     session_chunk_ids = set(page.session.chunk_ids_json or [])
+    whole_poem = is_whole_poem_page(page.page_type, page.metadata_json)
     if page.page_type not in KNOWN_PAGE_TYPES:
         issues.append(_issue("blocking", "unknown_page_type", "Page type is unknown.", "page", page.external_id, "type"))
     if page.page_type in APP_UNSUPPORTED_PAGE_TYPES:
@@ -265,7 +271,10 @@ def _validate_page(page: GuidePage, chunk_ids: set[str], issues: list[dict[str, 
         issues.append(_issue("warning", "commentary_too_long", "Commentary page body is longer than 120 words.", "page", page.external_id))
     if page.page_type == "intro" and page.body_markdown and len(page.body_markdown.split()) < 8:
         issues.append(_issue("suggestion", "intro_very_short", "Intro page is very short.", "page", page.external_id))
-    if page.page_type == "poem_chunk" and len(effective_chunk_ids) > 4:
+    # A whole-poem page links no chunks and the export writes none, so the count
+    # here would be the session's list, not the page's. It inherits for the
+    # blocking checks above, which the app's parser still needs.
+    if page.page_type == "poem_chunk" and not whole_poem and len(effective_chunk_ids) > 4:
         issues.append(_issue("suggestion", "too_many_chunks", "Poem chunk page links many chunks.", "page", page.external_id, "chunkIds"))
 
 

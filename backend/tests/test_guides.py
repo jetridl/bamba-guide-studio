@@ -240,6 +240,60 @@ def test_whole_poem_reading_page_keeps_empty_chunk_ids(client: TestClient) -> No
     assert exported["sessions"][0]["pages"][0]["chunkIds"] == []
 
 
+def _five_chunk_example() -> dict:
+    """The example guide, stretched to five chunks, so the chunk suggestion can fire."""
+    payload = load_example()
+    payload["poem"]["text"] += "\nAnd what shoulder, and what art,"
+    payload["chunks"].append(
+        {"id": "stanza_1_line_5", "sectionId": "stanza_1", "orderIndex": 4,
+         "text": "And what shoulder, and what art,"}
+    )
+    payload["sessions"][0]["chunkIds"] = [chunk["id"] for chunk in payload["chunks"]]
+    return payload
+
+
+def test_the_whole_poem_page_is_never_said_to_link_many_chunks(client: TestClient) -> None:
+    """It links none: the count would be the session's list, which export never writes."""
+    payload = _five_chunk_example()
+    page = payload["sessions"][0]["pages"][0]
+    page["type"] = "poem_chunk"
+    page["chunkIds"] = []
+    page["bodyMarkdown"] = payload["poem"]["text"]
+    # Page metadata exists only in the exported schema, so go round once.
+    first = client.post("/api/import/guide", json=payload).json()
+    assert approve(client, f"/api/guides/{first['id']}/approve").status_code == 200
+    v2 = client.get(f"/api/guides/{first['id']}/export").json()
+    v2["sessions"][0]["pages"][0]["metadata"] = {"scope": "whole_poem"}
+    v2["sessions"][0]["pages"][0]["chunkIds"] = []
+
+    imported = client.post("/api/import/guide", json=v2)
+    assert imported.status_code == 200, imported.text
+    validation = client.get(f"/api/guides/{imported.json()['id']}/validate").json()
+
+    assert [issue for issue in validation["issues"] if issue["code"] == "too_many_chunks"] == []
+    # It still inherits for the blocking checks, which the app's parser needs.
+    assert [issue for issue in validation["issues"] if issue["code"] == "poem_chunk_without_chunks"] == []
+    # ...and the export writes no chunks on it.
+    assert approve(client, f"/api/guides/{imported.json()['id']}/approve").status_code == 200
+    exported = client.get(f"/api/guides/{imported.json()['id']}/export").json()
+    assert exported["sessions"][0]["pages"][0]["chunkIds"] == []
+
+
+def test_an_ordinary_poem_chunk_page_is_still_told_it_links_many(client: TestClient) -> None:
+    payload = _five_chunk_example()
+    page = payload["sessions"][0]["pages"][0]
+    page["type"] = "poem_chunk"
+    page["chunkIds"] = [chunk["id"] for chunk in payload["chunks"]]
+    page["bodyMarkdown"] = payload["poem"]["text"]
+
+    imported = client.post("/api/import/guide", json=payload)
+    assert imported.status_code == 200, imported.text
+    validation = client.get(f"/api/guides/{imported.json()['id']}/validate").json()
+
+    suggestions = [issue for issue in validation["issues"] if issue["code"] == "too_many_chunks"]
+    assert len(suggestions) == 1 and suggestions[0]["severity"] == "suggestion"
+
+
 @pytest.mark.parametrize("page_type", ["full_chunk_typing_game", "whole_poem", "recap_previous"])
 def test_page_types_the_app_cannot_render_block_export(client: TestClient, page_type: str) -> None:
     payload = load_example()

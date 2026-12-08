@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.models import Guide, GuidePage, GuideSession, PoemChunk
 from app.services.chunk_ordering import chunk_sort_key
 from app.services.json_schema import guide_schema_name, validate_json_schema
-from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type
+from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type, is_whole_poem_page
 
 
 def build_guided_plan(guide: Guide) -> dict[str, Any]:
@@ -210,7 +210,7 @@ def _page_chunk_ids(page: GuidePage) -> list[str]:
     own = list(page.chunk_ids_json or [])
     if own or page.page_type not in CHUNK_SCOPED_PAGE_TYPES:
         return own
-    if page.page_type == "poem_chunk" and (page.metadata_json or {}).get("scope") == "whole_poem":
+    if is_whole_poem_page(page.page_type, page.metadata_json):
         return own
     return list(page.session.chunk_ids_json or [])
 

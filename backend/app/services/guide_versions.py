@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from app.models import Guide
 from app.services.export_service import build_guided_plan
 from app.services.import_service import infer_session_chunk_ids
-from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type
+from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type, is_whole_poem_page
 
 
 def comparable(payload: dict[str, Any]) -> dict[str, Any]:
@@ -73,7 +73,7 @@ def comparable(payload: dict[str, Any]) -> dict[str, Any]:
 def _inherited_chunk_ids(page: dict[str, Any], session: dict[str, Any]) -> list[str]:
     if page["type"] not in CHUNK_SCOPED_PAGE_TYPES:
         return []
-    if page["type"] == "poem_chunk" and page["metadata"].get("scope") == "whole_poem":
+    if is_whole_poem_page(page["type"], page["metadata"]):
         return []
     return list(session["chunkIds"])
 
