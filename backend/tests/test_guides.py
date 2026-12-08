@@ -275,12 +275,20 @@ def test_four_games_in_a_row_still_warn(client: TestClient) -> None:
     assert len(warnings) == 1 and warnings[0]["targetId"] == "page_03"
 
 
-def test_a_session_that_estimates_its_time_is_not_judged_by_page_count(client: TestClient) -> None:
-    """estimatedMinutes says the length better, and session_too_long reads it."""
-    types = ["commentary"] * 10
+def test_a_long_session_warns_however_little_time_it_claims(client: TestClient) -> None:
+    """Eighteen steps is twelve minutes at the library's pace, so the claim cannot excuse it."""
+    nineteen = ["commentary"] * 19
 
-    assert _codes(client, _session_of(types, minutes=10), "too_many_pages") == []
-    assert len(_codes(client, _session_of(types, minutes=None), "too_many_pages")) == 1
+    assert len(_codes(client, _session_of(nineteen, minutes=10), "too_many_pages")) == 1
+    assert len(_codes(client, _session_of(nineteen, minutes=None), "too_many_pages")) == 1
+
+
+def test_a_session_within_the_step_limit_is_left_alone(client: TestClient) -> None:
+    """Eighteen steps pass, and a game's pages do not count against them."""
+    assert _codes(client, _session_of(["commentary"] * 18), "too_many_pages") == []
+    # Six pages of games, two steps, well under the limit.
+    games = ["first_letter_game"] * 3 + ["hidden_word_game"] * 3
+    assert _codes(client, _session_of(games + ["commentary"] * 16), "too_many_pages") == []
 
 
 def test_two_games_of_one_type_back_to_back_read_as_two(client: TestClient) -> None:

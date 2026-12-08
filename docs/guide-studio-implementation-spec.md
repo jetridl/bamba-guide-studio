@@ -443,7 +443,8 @@ Accepting suggestion:
 - More than 3 games in a row (a game counts once, however many pages it is split into)
 - Missing reflection in session
 - Completion page missing
-- More than 8 steps in a session that gives no estimated time (a split game is one step)
+- More than 18 steps in a session (a split game is one step; 12 minutes at the
+  library's pace of about forty seconds a step)
 
 ### Suggestion
 

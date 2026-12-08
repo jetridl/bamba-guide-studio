@@ -26,6 +26,11 @@ TEXT_PAGE_TYPES = {
 GAME_PAGE_TYPES = set(GAME_PAGE_ROUND_TYPES)
 KNOWN_PAGE_TYPES = TEXT_PAGE_TYPES | GAME_PAGE_TYPES | {"poem_chunk", "reflection", "recap_previous", "whole_poem"}
 
+# A reader meets a session one step at a time. Twelve minutes is the limit on
+# the time a session claims, and the library runs at about forty seconds a step,
+# so a session past eighteen steps is long whatever time it puts on itself.
+MAX_SESSION_STEPS = 18
+
 
 def validate_guide(guide: Guide) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
@@ -137,10 +142,10 @@ def _validate_session(session: GuideSession, chunk_ids: set[str], issues: list[d
     if estimated_minutes and estimated_minutes > 12:
         issues.append(_issue("warning", "session_too_long", "Session estimated time is over 12 minutes.", "session", session.external_id))
 
-    # estimatedMinutes above says the length better, so this counts only when a
-    # session gives none. Steps, not pages: a multi-part game is one step.
-    if estimated_minutes is None and len(steps(session.pages)) > 8:
-        issues.append(_issue("warning", "too_many_pages", "Session has more than 8 steps and no estimated time.",
+    # Steps, not pages: a multi-part game is one step. This holds whether or not
+    # the session estimates its time, so an under-claimed session is still caught.
+    if len(steps(session.pages)) > MAX_SESSION_STEPS:
+        issues.append(_issue("warning", "too_many_pages", f"Session has more than {MAX_SESSION_STEPS} steps.",
                              "session", session.external_id))
     if not any(page.page_type == "reflection" for page in session.pages):
         issues.append(_issue("warning", "missing_reflection", "Session is missing a reflection page.", "session", session.external_id))
