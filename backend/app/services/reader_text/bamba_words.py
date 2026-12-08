@@ -4,6 +4,7 @@
 # _FOLD_PATH line (the fold table sits beside this file here). Update it by
 # copying the source again; backend/tests/test_reader_text_vectors.py checks it
 # against the shared vectors.
+# ruff: noqa: E741  (the source uses `l` for a line; kept identical to it)
 """Reference implementation of Bamba's reader-supplied text rules.
 
 Normative description: `reader-text-spec.md` ("bamba-words-v1").
