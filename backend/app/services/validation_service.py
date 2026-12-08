@@ -137,8 +137,11 @@ def _validate_session(session: GuideSession, chunk_ids: set[str], issues: list[d
     if estimated_minutes and estimated_minutes > 12:
         issues.append(_issue("warning", "session_too_long", "Session estimated time is over 12 minutes.", "session", session.external_id))
 
-    if len(session.pages) > 8:
-        issues.append(_issue("warning", "too_many_pages", "Session has more than 8 pages.", "session", session.external_id))
+    # estimatedMinutes above says the length better, so this counts only when a
+    # session gives none. Steps, not pages: a multi-part game is one step.
+    if estimated_minutes is None and len(steps(session.pages)) > 8:
+        issues.append(_issue("warning", "too_many_pages", "Session has more than 8 steps and no estimated time.",
+                             "session", session.external_id))
     if not any(page.page_type == "reflection" for page in session.pages):
         issues.append(_issue("warning", "missing_reflection", "Session is missing a reflection page.", "session", session.external_id))
     if not any(page.page_type == "completion" for page in session.pages):
@@ -167,10 +170,33 @@ def _validate_session(session: GuideSession, chunk_ids: set[str], issues: list[d
         _validate_page(page, chunk_ids, issues)
 
 
+def steps(pages: list[GuidePage]) -> list[GuidePage]:
+    """The steps a reader meets, in order, keeping the first page of each.
+
+    A game is authored as one page per chunk, so three pages of first_letter are
+    one game, not three. Counting pages instead would call every pair of
+    neighbouring games a run of four to six.
+
+    A split game numbers its parts from 1 in metadata, so two games of the same
+    type, back to back, still read as two. Pages without that number fall back
+    to the page type alone.
+    """
+    first: list[GuidePage] = []
+    previous: str | None = None
+    for page in sorted(pages, key=lambda item: item.order_index):
+        part = (page.metadata_json or {}).get("splitGamePart")
+        continues = page.page_type in GAME_PAGE_TYPES and page.page_type == previous and part != 1
+        if not continues:
+            first.append(page)
+        previous = page.page_type
+    return first
+
+
 def _validate_runs(pages: list[GuidePage], issues: list[dict[str, Any]]) -> None:
     run_type: str | None = None
     run_count = 0
-    for page in sorted(pages, key=lambda item: item.order_index):
+    # Games count once however many pages they take; text pages count one each.
+    for page in steps(pages):
         current = "game" if page.page_type in GAME_PAGE_TYPES else "text" if page.page_type in {"context", "commentary"} else None
         if current and current == run_type:
             run_count += 1

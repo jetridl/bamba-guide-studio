@@ -240,6 +240,66 @@ def test_whole_poem_reading_page_keeps_empty_chunk_ids(client: TestClient) -> No
     assert exported["sessions"][0]["pages"][0]["chunkIds"] == []
 
 
+def _session_of(types: list[str], *, minutes: int | None = 7) -> dict:
+    """The example guide with one session built from these page types, in order."""
+    payload = load_example()
+    session = payload["sessions"][0]
+    session["metadata"] = {"estimatedMinutes": minutes} if minutes is not None else {}
+    session["pages"] = [
+        {"id": f"page_{index:02d}", "type": page_type, "orderIndex": index,
+         "title": f"Step {index}", "bodyMarkdown": "A line of prose for this step.", "chunkIds": []}
+        for index, page_type in enumerate(types)
+    ]
+    return payload
+
+
+def _codes(client: TestClient, payload: dict, code: str) -> list[dict]:
+    imported = client.post("/api/import/guide", json=payload)
+    assert imported.status_code == 200, imported.text
+    validation = client.get(f"/api/guides/{imported.json()['id']}/validate").json()
+    return [issue for issue in validation["issues"] if issue["code"] == code]
+
+
+def test_two_neighbouring_games_are_two_games_not_six_pages(client: TestClient) -> None:
+    """A game is authored one page per chunk, so its pages must count once."""
+    payload = _session_of(["first_letter_game"] * 3 + ["hidden_word_game"] * 3)
+
+    assert _codes(client, payload, "too_many_games_in_row") == []
+
+
+def test_four_games_in_a_row_still_warn(client: TestClient) -> None:
+    payload = _session_of(["first_letter_game", "hidden_word_game", "last_word_game", "first_last_word_game"])
+
+    warnings = _codes(client, payload, "too_many_games_in_row")
+
+    assert len(warnings) == 1 and warnings[0]["targetId"] == "page_03"
+
+
+def test_a_session_that_estimates_its_time_is_not_judged_by_page_count(client: TestClient) -> None:
+    """estimatedMinutes says the length better, and session_too_long reads it."""
+    types = ["commentary"] * 10
+
+    assert _codes(client, _session_of(types, minutes=10), "too_many_pages") == []
+    assert len(_codes(client, _session_of(types, minutes=None), "too_many_pages")) == 1
+
+
+def test_two_games_of_one_type_back_to_back_read_as_two(client: TestClient) -> None:
+    """Parts number from 1, so a repeated type does not merge into one game."""
+    payload = _session_of(["last_word_game"] * 8)
+    first = client.post("/api/import/guide", json=payload).json()
+    # Without the part numbers, eight pages of one type are one game.
+    assert [issue for issue in client.get(f"/api/guides/{first['id']}/validate").json()["issues"]
+            if issue["code"] == "too_many_games_in_row"] == []
+    assert approve(client, f"/api/guides/{first['id']}/approve").status_code == 200
+    v2 = client.get(f"/api/guides/{first['id']}/export").json()
+    for index, page in enumerate(v2["sessions"][0]["pages"]):
+        page["metadata"] = {"splitGamePart": index % 2 + 1, "splitGameCount": 2}
+
+    warnings = _codes(client, v2, "too_many_games_in_row")
+
+    assert len(warnings) == 1 and warnings[0]["targetId"] == "page_06"
+
+
 def _five_chunk_example() -> dict:
     """The example guide, stretched to five chunks, so the chunk suggestion can fire."""
     payload = load_example()

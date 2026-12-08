@@ -440,10 +440,10 @@ Accepting suggestion:
 - Commentary page body longer than 120 words
 - Session estimated time > 12 minutes
 - More than 3 commentary/context pages in a row
-- More than 3 games in a row
+- More than 3 games in a row (a game counts once, however many pages it is split into)
 - Missing reflection in session
 - Completion page missing
-- More than 8 pages in a session
+- More than 8 steps in a session that gives no estimated time (a split game is one step)
 
 ### Suggestion
 
