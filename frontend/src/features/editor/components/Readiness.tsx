@@ -114,6 +114,7 @@ export function PublishSheet({
   warnings,
   ready,
   canApprove,
+  publishable,
   readOnly,
   onApprove,
   onPublish,
@@ -125,6 +126,7 @@ export function PublishSheet({
   warnings: number
   ready: boolean
   canApprove: boolean
+  publishable: boolean
   readOnly: boolean
   onApprove: () => void
   onPublish: () => void
@@ -193,7 +195,7 @@ export function PublishSheet({
           </ActionButton>
         ) : null}
         {canPublish ? (
-          <ActionButton variant="primary" size="pinned" disabled={!ready || readOnly || published} onClick={onPublish}>
+          <ActionButton variant="primary" size="pinned" disabled={!publishable} onClick={onPublish}>
             {published ? "Published" : "Publish"}
           </ActionButton>
         ) : (

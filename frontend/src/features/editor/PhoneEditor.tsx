@@ -136,8 +136,10 @@ function GuideOverview({
   // A draft goes into review first; it is approved there.
   const drafting = !approved && guide.status !== "in_review"
   const { canPublish } = useAuth()
+  const published = isPublished(guide)
   // Someone who cannot publish still opens the sheet to see where the guide stands.
-  const blocked = approved ? canPublish && !editor.ready : drafting ? false : !editor.canApprove
+  const blocked = approved ? canPublish && !editor.publishable : drafting ? false : !editor.canApprove
+  const openChecks = editor.checks.filter((check) => !check.ok && check.key !== "approved").length
 
   return (
     <div className="min-h-dvh bg-linear-to-b from-bamba-bg-top to-bamba-bg pb-36 text-bamba-ink">
@@ -213,17 +215,25 @@ function GuideOverview({
           disabled={blocked || editor.readOnly}
           onClick={drafting ? editor.markInReview : onOpenPublish}
         >
-          {approved ? (canPublish ? "Publish" : "Approved") : drafting ? "Mark in review" : "Approve"}
+          {approved
+            ? canPublish
+              ? published
+                ? "Published"
+                : "Publish"
+              : "Approved"
+            : drafting
+              ? "Mark in review"
+              : "Approve"}
         </ActionButton>
         {blocked ? (
           <p className="mt-2 text-center text-[13px] text-bamba-hint">
             {editor.readOnly
               ? "This is a saved version. Open the latest to edit."
-              : !approved && guide.youWorkedOnThis
-                ? OWN_WORK_HINT
-                : `Settle ${editor.checks.filter((check) => !check.ok && check.key !== "approved").length} open ${
-                  editor.checks.filter((check) => !check.ok && check.key !== "approved").length === 1 ? "check" : "checks"
-                } first.`}
+              : approved && published
+                ? "Your next edit starts a new version."
+                : !approved && guide.youWorkedOnThis
+                  ? OWN_WORK_HINT
+                  : `Settle ${openChecks} open ${openChecks === 1 ? "check" : "checks"} first.`}
           </p>
         ) : null}
       </div>

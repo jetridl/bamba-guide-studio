@@ -150,6 +150,7 @@ export function GuideEditorPage() {
         warnings={editor.warnings}
         ready={editor.ready}
         canApprove={editor.canApprove}
+        publishable={editor.publishable}
         readOnly={editor.readOnly}
         onApprove={() => {
           setPublishOpen(false)

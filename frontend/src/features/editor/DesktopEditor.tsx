@@ -145,8 +145,9 @@ export function DesktopEditor({
         </button>
         {approved ? (
           canPublish ? (
-            <ActionButton variant="primary" size="compact" disabled={!editor.ready || editor.readOnly} onClick={onOpenPublish}>
-              Publish
+            // A published version never changes, so there is nothing left to publish.
+            <ActionButton variant="primary" size="compact" disabled={!editor.publishable} onClick={onOpenPublish}>
+              {isPublished(guide) ? "Published" : "Publish"}
             </ActionButton>
           ) : (
             // A publisher looks over approved guides and publishes them.

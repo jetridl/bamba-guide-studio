@@ -14,6 +14,7 @@ import type {
   ValidationResult,
 } from "@/lib/types"
 import {
+  isPublished,
   openComments,
   patchGuidePage,
   patchGuideSession,
@@ -277,6 +278,10 @@ export function useGuideEditor(guideId: string) {
     guide && !readOnly && guide.status === "in_review" && !guide.youWorkedOnThis &&
       checks.filter((check) => check.key !== "approved").every((check) => check.ok),
   )
+  // What publishing needs, named once, so the header, the phone bar and the
+  // publish sheet cannot disagree. A published version never changes, so it
+  // cannot be published again. The role is checked where the button is drawn.
+  const publishable = Boolean(guide && ready && !readOnly && !isPublished(guide))
 
   return {
     guide,
@@ -288,6 +293,7 @@ export function useGuideEditor(guideId: string) {
     checks,
     ready,
     canApprove,
+    publishable,
     readOnly,
     saving,
     savedAt,
