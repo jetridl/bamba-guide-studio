@@ -105,10 +105,17 @@ using the [runbook](hetzner-deployment.md). Keep publisher reconciliation in min
 before restarting from old exports. Do not automatically restore old content
 or force-push the content repository.
 
-Backups remain on the same disk and need off-server copies. No automated backup
-or image deletion is enabled: review disk space and remove selected old releases
-only after preserving a verified rollback point. Never prune volumes or use
-`docker compose down -v`. Environment backups contain secrets and must stay
+Backups remain on the same disk and need off-server copies. After a verified
+deployment, `deploy-production.sh` keeps the images of the three newest Studio
+releases (the live one and two rollback points) and the five newest automatic
+backups, and removes older ones: specific `bamba-studio-*` image tags only, never
+an image a container uses, never volumes. Backups you make by hand (any name not
+starting with the deployment timestamp) are never removed. A failed deployment
+removes nothing. To keep more, run the script with `STUDIO_KEEP_RELEASES` and
+`STUDIO_KEEP_BACKUPS`, or change their defaults in the script. Copy any backup you
+want to keep off the server before later deployments remove it. Before uploading,
+the workflow stops with a clear message if the server lacks room for the release.
+Never prune volumes or use `docker compose down -v`. Environment backups contain secrets and must stay
 private. Test restores separately before relying on them.
 
 GitHub reference: [deployment environments and concurrency](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments).

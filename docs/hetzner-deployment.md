@@ -214,7 +214,9 @@ is incompatible with the old application, restore the matching database and
 content backups first; changing image tags does not undo migrations.
 
 Delete transferred archives after verification. Remove only specific old image
-tags once a rollback option remains. Never run `docker compose down -v` or prune
+tags once a rollback option remains. Automated deployments do this themselves:
+they keep the three newest releases' images and five newest automatic backups
+(see [GitHub Actions deployment](github-actions-deployment.md)). Never run `docker compose down -v` or prune
 volumes on this server. Studio automatically pushes canonical exports to
 bamba-content; app builds fetch latest content without a manual pin. Verify
 `/api/content-sync` reports `synced` before expecting an update in an app build.

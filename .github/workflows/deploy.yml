@@ -128,6 +128,15 @@ jobs:
             -o "UserKnownHostsFile=$HOME/.ssh/studio_known_hosts"
             -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
           ssh "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" 'mkdir -p -m 700 studio-releases'
+          # A full disk makes scp fail with a misleading "No such file or directory".
+          # The archive, its loaded images and a backup must fit (at least 2 GB).
+          archive_kb="$(du -k "output/deploy/$RELEASE_TAG/bamba-studio-images.tar.gz" | cut -f1)"
+          need_kb=$(( archive_kb * 4 > 2097152 ? archive_kb * 4 : 2097152 ))
+          free_kb="$(ssh "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" 'df -Pk studio-releases | tail -n 1' | awk '{print $4}')"
+          if (( free_kb < need_kb )); then
+            echo "::error::The server has $(( free_kb / 1024 )) MB free; this release needs $(( need_kb / 1024 )) MB. Remove old images or backups (docs/github-actions-deployment.md)."
+            exit 1
+          fi
           scp "${ssh_options[@]}" -r "output/deploy/$RELEASE_TAG" "$SSH_USER@$SSH_HOST:studio-releases/"
           ssh "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" \
             "bash studio-releases/$RELEASE_TAG/deploy-production.sh studio-releases/$RELEASE_TAG"

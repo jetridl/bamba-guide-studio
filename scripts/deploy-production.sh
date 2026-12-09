@@ -6,6 +6,15 @@ umask 077
 release_dir="$(realpath "${1:?Usage: deploy-production.sh RELEASE_DIR [STUDIO_DIR]}")"
 studio_dir="$(realpath "${2:-/opt/bamba-studio}")"
 backup_root="${STUDIO_BACKUP_DIR:-$HOME/studio-backups}"
+# After a verified deployment, keep the images of this many newest releases
+# (the live one and the rest for rollback) and this many newest deployment
+# backups; older ones are removed so the disk does not fill up.
+keep_releases="${STUDIO_KEEP_RELEASES:-3}"
+keep_backups="${STUDIO_KEEP_BACKUPS:-5}"
+[[ "$keep_releases" =~ ^[1-9][0-9]*$ && "$keep_backups" =~ ^[1-9][0-9]*$ ]] || {
+  echo 'STUDIO_KEEP_RELEASES and STUDIO_KEEP_BACKUPS must be positive whole numbers.' >&2
+  exit 1
+}
 cd "$studio_dir"
 test -f .env
 test -f compose.prod.yml
@@ -122,3 +131,38 @@ echo "Deployment verified: $tag (backup: $backup_dir)"
 # Remove the transferred image archive only after all checks pass. Images remain
 # loaded for rollback; metadata and the deployment script remain in the release.
 rm "$release_dir/bamba-studio-images.tar.gz"
+
+# Prune only after everything above succeeded, and never fail a verified
+# deployment over it. Removes specific old Studio image tags (never volumes,
+# never an image a container uses) and automatic backups beyond the newest.
+newest_dirs() {  # newest_dirs ROOT NAME_GLOB: directories, newest first
+  find "$1" -mindepth 1 -maxdepth 1 -type d -name "$2" -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-
+}
+
+prune_old_images() {
+  local keep=("$tag") line image
+  # The newest builds, by image creation time, plus the live tag.
+  while IFS= read -r line; do keep+=("${line##*$'\t'}"); done < <(
+    "${docker_command[@]}" image ls bamba-studio-backend --format '{{.CreatedAt}}\t{{.Tag}}' \
+      | sort -r | head -n "$keep_releases")
+  while IFS= read -r image; do
+    if ! printf '%s\n' "${keep[@]}" | grep -qxF -- "${image#*:}"; then
+      "${docker_command[@]}" image rm "$image" > /dev/null || echo "Kept $image: it is still in use." >&2
+    fi
+  done < <("${docker_command[@]}" image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^bamba-studio-(backend|frontend):')
+}
+
+prune_old_backups() {
+  local old
+  # Automatic backups only (named YYYYMMDD-HHMMSS-TAG.XXXXXXXX); hand-made ones stay.
+  newest_dirs "$backup_root" '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]-*' \
+    | tail -n +"$((keep_backups + 1))" \
+    | while IFS= read -r old; do
+        if [[ "$old" != "$backup_dir" ]]; then rm -rf -- "$old"; fi
+      done
+}
+
+prune_old_images || echo 'Could not remove old Studio images; check the disk.' >&2
+prune_old_backups || echo 'Could not remove old backups; check the disk.' >&2
+echo "Kept the newest $keep_releases releases' images and $keep_backups backups. Disk:"
+df -h "$HOME" | tail -n 1

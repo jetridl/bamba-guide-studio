@@ -61,6 +61,18 @@ if args[:2] != ["-n", "docker"]:
 args = args[2:]
 if args[:2] == ["image", "inspect"]:
     print("linux/amd64")
+elif args[:2] == ["image", "ls"]:
+    images = json.loads(os.environ.get("IMAGES", "[]"))  # [repository, tag, created]
+    if args[2] == "bamba-studio-backend":
+        for repository, tag, created in images:
+            if repository == args[2]:
+                print(f"{created}\t{tag}")
+    else:
+        for repository, tag, created in images:
+            print(f"{repository}:{tag}")
+elif args[:2] == ["image", "rm"]:
+    if args[2] in json.loads(os.environ.get("IN_USE", "[]")):
+        sys.exit(1)
 elif args[0] == "compose":
     if "config" in args and "--format" in args:
         print(json.dumps({"services": {"backend": {"volumes": [
@@ -87,10 +99,10 @@ elif args[0] == "compose":
     return {"studio": studio, "release": release, "exports": exports, "env": environment, "log": log}
 
 
-def run(host: dict, failure: str = "") -> subprocess.CompletedProcess:
+def run(host: dict, failure: str = "", **extra: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["bash", str(SCRIPT), str(host["release"]), str(host["studio"])],
-        env={**host["env"], "FAIL_AT": failure},
+        env={**host["env"], "FAIL_AT": failure, **extra},
         capture_output=True,
         text=True,
         timeout=30,
@@ -174,3 +186,36 @@ def test_second_deployment_cannot_acquire_server_lock(host: dict) -> None:
     assert result.returncode != 0
     assert "Another deployment" in result.stderr
     assert not host["log"].exists()
+
+
+def test_verified_release_prunes_old_images_and_backups(host: dict) -> None:
+    backups = Path(host["env"]["STUDIO_BACKUP_DIR"])
+    for day in range(1, 7):
+        old = backups / f"2026120{day}-100000-old{day}.ABCDEFGH"
+        old.mkdir(parents=True)
+        os.utime(old, (1_700_000_000 + day, 1_700_000_000 + day))
+    (backups / "before-update-by-hand").mkdir()
+    images = [
+        [repository, tag, f"2026-12-0{day} 10:00:00 +0000 UTC"]
+        for day, tag in enumerate(["old1", "old2", "old3", "old4", "release-test"], start=1)
+        for repository in ("bamba-studio-backend", "bamba-studio-frontend")
+    ] + [["bamba-studio-backend", "latest", "2026-11-01 10:00:00 +0000 UTC"],
+         ["postgres", "17", "2026-10-01 10:00:00 +0000 UTC"]]
+    result = run(host, IMAGES=json.dumps(images), IN_USE=json.dumps(["bamba-studio-backend:latest"]),
+                 STUDIO_KEEP_RELEASES="3", STUDIO_KEEP_BACKUPS="2")
+    assert result.returncode == 0, result.stdout + result.stderr
+    removed = {call[5] for call in calls(host) if call[3:5] == ["image", "rm"]}
+    assert removed == {f"bamba-studio-{part}:{tag}" for part in ("backend", "frontend")
+                       for tag in ("old1", "old2")} | {"bamba-studio-backend:latest"}
+    assert "Kept bamba-studio-backend:latest" in result.stderr
+    kept = sorted(path.name for path in backups.iterdir())
+    assert "before-update-by-hand" in kept
+    assert "20261206-100000-old6.ABCDEFGH" in kept
+    assert len([name for name in kept if name[0].isdigit()]) == 2  # this deployment's backup and old6
+
+
+def test_failed_release_prunes_nothing(host: dict) -> None:
+    images = [["bamba-studio-backend", "old1", "2026-12-01 10:00:00 +0000 UTC"]]
+    result = run(host, "health", IMAGES=json.dumps(images), STUDIO_KEEP_RELEASES="1")
+    assert result.returncode != 0
+    assert not any(call[3:5] == ["image", "rm"] for call in calls(host))
