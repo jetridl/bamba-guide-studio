@@ -183,23 +183,59 @@ Recall the full lines.* The app builds the game from the student's text.
 Section numerals and headings that the anthology prints (*I*, *II*) are
 stanza titles (`## I` in the edition file), not lines.
 
+## The edition file
+
+The editor's private copy of the poem, as plain text. The tool reads it and
+never writes it anywhere.
+
+- **The poem's lines only**, exactly as the anthology prints them: words,
+  punctuation, capitals, line breaks.
+- **No title, poet, source, page header or line numbers.** The title and poet
+  go to `init` (`--title`, `--author`) and live in the guide. A heading left
+  in the file would be fingerprinted as line 1 and no reader's text would
+  match: the tool refuses a file that starts with the poet's name and warns
+  when the first line equals the title (a poem titled by its first line is
+  fine).
+- **A blank line between stanzas.** Printed section titles (*I*, *II*) go on
+  their own line as `## I`.
+- **UTF-8, anywhere outside a repository**, for example
+  `~/bamba-editions/<poem-id>.txt`. In a cloud session, give the agent the
+  text in the conversation and have it write the file to its scratch folder,
+  never into a checkout.
+
+```text
+## I
+First line of the first stanza,
+second line,
+
+first line of the next stanza
+```
+
 ## Workflow
+
+The tool is `reader_guide.py`: `tools/reader_text/` in `bamba-content`, where
+guides are written (`tool/reader_text/` in the bamba repository).
 
 1. **Get the edition legitimately**: the anthology students use, from the
    school or publisher. Not a file-sharing upload.
-2. **Type or paste it into a private edition file** outside every repository,
-   exactly as printed: words, punctuation, line breaks, stanza breaks.
-   `## ` lines for printed section titles. Read it against the book twice.
-3. **Create the guide:** `python3 -I tool/reader_text/reader_guide.py init
-   EDITION -o guided_plan.json --poem-id … --title … --author … --edition "…"`.
-   It writes stanzas, lines, chunks per stanza, word counts and the
-   fingerprint, and no text.
+2. **Write the edition file** as above. Read it against the book twice.
+3. **Create the guide:** `python3 -I tools/reader_text/reader_guide.py init
+   EDITION -o inputs/guides/<author>--<title>/guided_plan.json --poem-id …
+   --title … --author … --edition "…"`. It writes stanzas, lines, chunks per
+   stanza, word counts and the fingerprint, and no text.
+   **Converting an existing guide** (a bundled poem found to be in
+   copyright): keep its file and every ID, add `poem.readerText.edition`,
+   raise `guide.version`, build the edition file from the exact text the guide
+   held, and run `refresh`. Readers who already hold that text keep their
+   progress and are not asked for it again; the old words then come out of
+   the guide (whole-poem pages become `{{poem}}`) and `check` finds the
+   quotations to rewrite.
 4. **Shape passages and sessions** as for any guide. If you change lines,
    keep existing IDs and run `refresh`.
 5. **Write the notes** with the templates above.
 6. **Check until clean:** `reader_guide.py check EDITION guided_plan.json`.
    Fix every blocking issue; do not work around the scanner with spelling
-   tricks.
+   tricks. `python tools/validate_inputs.py` must pass too.
 7. **Read it through** with `preview`, as a student would, placeholders
    filled. Every `{{words:…}}` must land on the word you meant.
 8. **Optional source link:** only for a page whose text is word for word the
@@ -209,9 +245,10 @@ stanza titles (`## I` in the edition file), not lines.
 9. **Commit only the guide JSON** to `bamba-content/inputs/guides/…`.
    `git diff` must show no poem text; `grep '"text"'` on the file must find
    nothing.
-10. **In Studio**, after Refresh, paste the edition into the poem's private
-    edition field. Studio recomputes the fingerprint (it must equal the
-    guide's), runs the same checks, and blocks approval until they pass.
+10. **In Studio**, after Refresh, paste the same edition text into the poem's
+    private *Poem text* sheet. Studio recomputes the fingerprint (it must
+    equal the guide's), runs the same checks, and blocks approval until they
+    pass.
 
 ## Before you hand it over
 
