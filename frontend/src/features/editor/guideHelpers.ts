@@ -162,6 +162,11 @@ export type ReadinessCheck = {
   label: string
   ok: boolean
   detail?: string
+  /**
+   * What the check is waiting on, in the backend's own words. A count alone
+   * greys the Approve button without saying why, which leaves the editor guessing.
+   */
+  reasons?: string[]
 }
 
 const SCHEMA_CODES = new Set(["schema", "export_build_failed"])
@@ -203,18 +208,21 @@ export function readinessChecks(
       label: "Schema check passes",
       ok: checked && schemaIssues.length === 0,
       detail: !checked ? "Checking" : schemaIssues.length ? `${schemaIssues.length} to fix` : undefined,
+      reasons: schemaIssues.map((issue) => issue.message),
     },
     {
       key: "issues",
       label: "No blocking issues",
       ok: checked && otherIssues.length === 0,
       detail: !checked ? "Checking" : otherIssues.length ? `${otherIssues.length} to fix` : undefined,
+      reasons: otherIssues.map((issue) => issue.message),
     },
     {
       key: "notes",
       label: "Every review note closed",
       ok: checked ? commentIssues.length === 0 && open.length === 0 : open.length === 0,
       detail: open.length ? `${open.length} still open` : undefined,
+      reasons: commentIssues.map((issue) => issue.message),
     },
   ]
 }

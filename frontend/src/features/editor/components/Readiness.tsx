@@ -64,7 +64,7 @@ export function ReadinessStrip({
             ? "Your next edit starts a new version"
             : ready
               ? "All four checks pass"
-              : (first?.detail ?? first?.label)}
+              : (first?.reasons?.[0] ?? first?.detail ?? first?.label)}
         </span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-bamba-hint" />
@@ -76,14 +76,26 @@ export function ReadinessList({ checks }: { checks: ReadinessCheck[] }) {
   return (
     <ListSurface>
       {checks.map((check) => (
-        <div key={check.key} className="flex min-h-12 items-center gap-3 px-4 py-3">
-          {check.ok ? (
-            <Check className="size-5 shrink-0 text-bamba-glow" />
-          ) : (
-            <Circle className="size-5 shrink-0 text-bamba-hint" />
-          )}
-          <span className={cn("flex-1 text-[15px]", check.ok ? "" : "text-bamba-muted")}>{check.label}</span>
-          {check.detail ? <span className="shrink-0 text-[13px] text-bamba-hint">{check.detail}</span> : null}
+        <div key={check.key} className="px-4 py-3">
+          <div className="flex min-h-6 items-center gap-3">
+            {check.ok ? (
+              <Check className="size-5 shrink-0 text-bamba-glow" />
+            ) : (
+              <Circle className="size-5 shrink-0 text-bamba-hint" />
+            )}
+            <span className={cn("flex-1 text-[15px]", check.ok ? "" : "text-bamba-muted")}>{check.label}</span>
+            {check.detail ? <span className="shrink-0 text-[13px] text-bamba-hint">{check.detail}</span> : null}
+          </div>
+          {/* Name what the check waits on. A count on its own greys Approve without saying why. */}
+          {!check.ok && check.reasons?.length ? (
+            <ul className="mt-2 ml-8 flex flex-col gap-1.5">
+              {check.reasons.map((reason, index) => (
+                <li key={index} className="text-[13px] leading-relaxed text-bamba-hint">
+                  {reason}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ))}
     </ListSurface>
