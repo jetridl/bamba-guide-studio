@@ -234,6 +234,24 @@ def test_source_link_must_be_https_on_the_allowlist(client: TestClient, url: str
     assert allowed.json()["poem"]["sourceLink"]["label"] == "Poetry Foundation"
 
 
+def test_a_new_input_without_a_source_link_keeps_the_one_set_in_the_studio(client: TestClient) -> None:
+    guide_id = import_guide(client, reader_payload())
+    link = {"url": "https://www.poetryfoundation.org/poems/1", "label": "Poetry Foundation"}
+    assert client.put(f"/api/guides/{guide_id}/reader-text",
+                      json={"textSource": "reader", "sourceLink": link}).status_code == 200
+    newer = reader_payload()
+    newer["guide"]["version"] = 2
+    assert import_guide(client, newer) == guide_id
+    assert client.get(f"/api/guides/{guide_id}").json()["poem"]["sourceLink"] == link
+
+    other = {"url": "https://www.poetryfoundation.org/poems/2", "label": "Poetry Foundation"}
+    newest = reader_payload()
+    newest["guide"]["version"] = 3
+    newest["poem"]["readerText"]["sourceLink"] = other
+    assert import_guide(client, newest) == guide_id
+    assert client.get(f"/api/guides/{guide_id}").json()["poem"]["sourceLink"] == other
+
+
 def test_refresh_with_an_edition_one_word_different_reports_reader_text_stale(client: TestClient) -> None:
     guide_id = ready_guide(client)
     # A new input whose fingerprint describes a different edition.

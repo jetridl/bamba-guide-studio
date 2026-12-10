@@ -102,7 +102,10 @@ def upsert_poem(db: Session, payload: dict[str, Any]) -> Poem:
         reader_text = poem_data["readerText"]
         poem.reader_text_json = {key: reader_text[key] for key in ("algorithm", "wordCount", "sha256", "hints")}
         poem.edition_name = reader_text.get("edition")
-        poem.source_link_json = reader_text.get("sourceLink")
+        # A file without a source link keeps the one set in the Studio: input files
+        # written outside it often leave the link out, and a re-import must not lose it.
+        if "sourceLink" in reader_text:
+            poem.source_link_json = reader_text["sourceLink"]
         # The private edition_text stays: validation compares it with the new fingerprint.
     else:
         poem.reader_text_json = None
