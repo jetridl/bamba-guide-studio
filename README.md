@@ -270,7 +270,8 @@ matches it against a fingerprint. Authoring: [writing a reader-text guide](docs/
   schema) with `poem.textSource: "reader"`, a `readerText` fingerprint and per-line `wordCount` /
   `edgeNumbers`, and no `poem.text` or `lines[].text`. Bundled guides keep exporting version 2.
 - Import and Refresh accept version 3 inputs. Open **Poem text** in the guide's actions menu to set the
-  edition name, an optional source link (https on `www.poetryfoundation.org` or `poetryfoundation.org`)
+  edition name, an optional direct source link (https on the approved poetry and education hosts listed
+  in `backend/app/services/reader_text/edition.py`, kept in step with the Bamba app)
   and the **edition text**: the poem as students hold it, one line per line, a blank line between
   stanzas, `## ` before a stanza title. An edition that does not match the input's fingerprint is
   refused unless you choose to rebuild the fingerprint.

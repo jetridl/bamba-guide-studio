@@ -126,7 +126,7 @@ export function ReaderTextSheet({
                 Rebuild the fingerprint from this edition. Only when the guide should follow a corrected edition.
               </label>
             ) : null}
-            <Field label="Source link" hint="Optional. An https page on poetryfoundation.org whose text matches the edition word for word.">
+            <Field label="Source link" hint="Optional. A direct https poem page or PDF from a supported poetry library or education source. Its poem text must match this edition word for word.">
               <input
                 className={inputClass}
                 value={linkUrl}

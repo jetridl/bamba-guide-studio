@@ -402,3 +402,23 @@ def test_journey_note_quoting_a_reader_poem_blocks_publish(client: TestClient, f
     client.put(f"/api/journeys/{journey['id']}", json=data)
     issues = client.get(f"/api/journeys/{journey['id']}/validate").json()["issues"]
     assert "journey_quotes_poem" not in {issue["code"] for issue in issues}
+
+
+@pytest.mark.parametrize("url", [
+    "https://allpoetry.com/poem/8498499-Mirror-by-Sylvia-Plath",
+    "https://www.poemhunter.com/poem/stealing-7/",
+    "https://www.poetryinternational.com/nl/poets-poems/poems/poem/103-12592_CROSSING-OVER",
+    "https://www.scottishpoetrylibrary.org.uk/poem/oom-piet/",
+    "https://www.aflitrica.co.za/wp-content/uploads/Things-Fall-Apart/TFA-The-Herb-Garden.pdf#page=1",
+    "https://a.kwikweb.co.za/admincollege/photos/poem.pdf#page=1",
+    "https://www.englishexperience.co.za/wp-content/uploads/poetry.pdf#page=60",
+    "https://duxburytutors.co.za/wp-content/uploads/insert.pdf#page=5",
+    "https://www.eisteddfod.co.za/Prospectus2020/poetry.pdf#page=27",
+])
+def test_direct_poem_sources_survive_private_edition_save(client: TestClient, url: str) -> None:
+    guide_id = import_guide(client, reader_payload())
+    response = client.put(f"/api/guides/{guide_id}/reader-text", json={
+        "textSource": "reader", "sourceLink": {"url": url, "label": "Poem source"},
+    })
+    assert response.status_code == 200
+    assert response.json()["poem"]["sourceLink"] == {"url": url, "label": "Poem source"}

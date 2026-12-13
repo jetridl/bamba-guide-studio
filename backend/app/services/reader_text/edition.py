@@ -25,7 +25,13 @@ from app.services.reader_text.bamba_words import (
 )
 
 # The app opens a source link only on these hosts (bamba lib/core/links/approved_sources.dart).
-ALLOWED_HOSTS = frozenset({"www.poetryfoundation.org", "poetryfoundation.org"})
+ALLOWED_HOSTS = frozenset({
+    "www.poetryfoundation.org", "poetryfoundation.org",
+    "allpoetry.com", "www.poemhunter.com",
+    "www.poetryinternational.com", "www.scottishpoetrylibrary.org.uk",
+    "www.aflitrica.co.za", "a.kwikweb.co.za",
+    "www.englishexperience.co.za", "duxburytutors.co.za", "www.eisteddfod.co.za",
+})
 FINGERPRINT_KEYS = ("algorithm", "wordCount", "sha256", "hints")
 
 __all__ = [
