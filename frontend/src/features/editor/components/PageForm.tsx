@@ -6,6 +6,9 @@ import {
   GAME_PAGE_TYPES,
   PAGE_TYPES,
   getChunksByExternalIds,
+  getEffectiveChunks,
+  getGameLineOptions,
+  getPageLineSelection,
 } from "@/features/editor/guideHelpers"
 import type { GuideDetail, GuidePage, GuideSession, PageType } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -33,6 +36,9 @@ export function PageForm({
   const showBodyMarkdown = !isGamePage && !isReflectionPage
   const gameChunkOptions = getChunksByExternalIds(guide, session.chunkIds)
   const selectedGameChunkIds = page.chunkIds.length > 0 ? page.chunkIds : session.chunkIds
+  const lineOptions = getGameLineOptions(guide, session, page)
+  const selectedLineIds = getPageLineSelection(page) ?? (isGamePage && guide.metadata.explicitGamePages === true ? [] : null)
+  const linkedChunks = getEffectiveChunks(guide, session, page)
 
   return (
     <div className={cn("flex flex-col gap-5", className)}>
@@ -61,6 +67,9 @@ export function PageForm({
                 type: nextType,
                 bodyMarkdown: nextType === "reflection" || GAME_PAGE_TYPES.has(nextType) ? null : page.bodyMarkdown,
                 prompt: nextType === "reflection" ? page.prompt : null,
+                metadata: GAME_PAGE_TYPES.has(nextType) ? page.metadata : Object.fromEntries(
+                  Object.entries(page.metadata ?? {}).filter(([key]) => !["lineIds", "splitGamePart", "splitGameParts"].includes(key)),
+                ),
               })
             }}
           >
@@ -101,6 +110,40 @@ export function PageForm({
         </Field>
       ) : null}
 
+      {page.type === "poem_chunk" && page.metadata?.scope === "today_chunks" ? (
+        <FieldBlock label="Lines for this session">
+          {linkedChunks.map((chunk) => (
+            <p key={chunk.id} className="whitespace-pre-wrap font-poetry text-lg leading-relaxed">
+              {chunk.text || "The private poem text has not been added yet."}
+            </p>
+          ))}
+        </FieldBlock>
+      ) : null}
+
+      {isGamePage && selectedLineIds ? (
+        <FieldBlock label="Lines on this game page" hint={phone ? "Change the line selection on the laptop." : "Choose one or two consecutive lines from the learning chunk."}>
+          <div className="grid max-h-72 gap-2 overflow-auto rounded-field border border-bamba-chip-border bg-bamba-surface p-3">
+            {lineOptions.map((line) => {
+              const checked = selectedLineIds.includes(line.id)
+              return (
+                <label key={line.id} className="flex items-start gap-3 rounded-lg px-2 py-2">
+                  <input type="checkbox" className="mt-1 accent-bamba-accent" checked={checked}
+                    disabled={readOnly || phone || (!checked && selectedLineIds.length >= 2)}
+                    onChange={(event) => {
+                      const ids = new Set(event.target.checked ? [...selectedLineIds, line.id] : selectedLineIds.filter((id) => id !== line.id))
+                      onUpdate(page.id, { metadata: { ...page.metadata, lineIds: lineOptions.filter((option) => ids.has(option.id)).map((option) => option.id) } })
+                    }} />
+                  <span>
+                    <span className="block text-xs text-bamba-hint">Line {line.number ?? line.id}</span>
+                    <span className="whitespace-pre-wrap font-poetry text-lg leading-relaxed">{line.text || "Private poem text is needed to display this line."}</span>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </FieldBlock>
+      ) : null}
+
       {isReflectionPage ? (
         <Field label="Prompt">
           <textarea
@@ -130,7 +173,7 @@ export function PageForm({
               chunks={gameChunkOptions}
               selected={selectedGameChunkIds}
               disabled={readOnly}
-              onChange={(chunkIds) => onUpdate(page.id, { chunkIds })}
+              onChange={(chunkIds) => onUpdate(page.id, { chunkIds, ...(selectedLineIds ? { metadata: { ...page.metadata, lineIds: [] } } : {}) })}
             />
           </Field>
         )
@@ -172,8 +215,8 @@ export function ChunkSelector({
               }
             />
             <span>
-              <span className="block font-mono text-xs font-medium">{chunk.externalId}</span>
-              <span className="text-bamba-muted">{chunk.text}</span>
+              <span className="block text-xs font-medium">{chunk.label || chunk.externalId}</span>
+              <span className="whitespace-pre-wrap text-bamba-muted">{chunk.text || "Private poem text has not been added yet."}</span>
             </span>
           </label>
         )

@@ -351,6 +351,10 @@ npm run build
 npm run lint
 ```
 
-### Learning chunks and game prompts
+### Learning chunks and game pages
 
-A new guide can store the full passage learned in one session as one chunk. Today’s Lines shows that complete passage; a game round references the same chunk once. The Flutter app presents the round in prompts of at most two lines, and the Studio game preview provides Previous/Next to inspect those prompts. The chunk remains the unit of learning and progress. Earlier split-chunk guides continue to work. Structural revisions retain retired database chunks for saved guide versions while the latest editor and export select the current structure.
+An authored learning chunk is the complete passage learned in one session: at most six lines, following stanza, rhyme and sentence boundaries. The app’s stanza-based parser is the default for user-added poems; editors can make better literary choices within that limit. Today’s Lines displays the entire chunk.
+
+A practice round is authored as separate pages of one or two lines. Each page links the parent learning chunk through `chunkIds` and selects its lines in `metadata.lineIds`; `splitGamePart` and `splitGameParts` number the round. The editor shows those lines and lets an editor change the selection. Validation blocks missing, repeated, out-of-order or oversized selections. A saved version retains its original structure.
+
+Private edition text can be loaded by an authorised agent directly into Studio’s private edition field from the matching external edition files, using `update_reader_text` with fingerprint rebuilding disabled. Manual pasting is an alternative. Keep edition files outside all repositories and send them only through authenticated or trusted administrative access. Loading text does not grant approval. Exports and public app bundles remain reader-text JSON with shapes, fingerprints and placeholders only; private words never enter Git or logs.

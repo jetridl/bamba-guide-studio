@@ -83,6 +83,21 @@ export function getEffectiveChunks(guide: GuideDetail, session: GuideSession, pa
   return guide.poem.chunks.filter((chunk) => chunkIdSet.has(chunk.externalId))
 }
 
+/** Line IDs and private preview words stay attached to their learning chunk. */
+export function getGameLineOptions(guide: GuideDetail, session: GuideSession, page: GuidePage) {
+  return getEffectiveChunks(guide, session, page).flatMap((chunk) => {
+    const texts = chunk.text.split(/\r?\n/)
+    return (chunk.lineIds ?? []).map((id, index) => ({
+      id, text: texts[index] ?? "", number: chunk.lineNumbers?.[index],
+    }))
+  })
+}
+
+export function getPageLineSelection(page: GuidePage): string[] | null {
+  const ids = page.metadata?.lineIds
+  return Array.isArray(ids) && ids.every((id) => typeof id === "string") ? ids : null
+}
+
 export function patchGuidePage(guide: GuideDetail, pageId: string, payload: Record<string, unknown>): GuideDetail {
   return {
     ...guide,

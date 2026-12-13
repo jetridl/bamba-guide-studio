@@ -75,6 +75,14 @@ def poem_to_dict(poem: Poem, structure: dict[str, Any] | None = None) -> dict[st
 
 def _preview_chunks(poem: Poem, chunks: list[PoemChunk], structure: dict[str, Any] | None) -> list[dict[str, Any]]:
     result = [chunk_to_dict(chunk) for chunk in chunks]
+    if structure:
+        shapes = {chunk["id"]: chunk for chunk in structure["chunks"]}
+        positions = {line["id"]: line["orderIndex"] + 1 for line in structure["lines"]}
+        for chunk in result:
+            shape = shapes[chunk["externalId"]]
+            chunk["lineIds"] = list(shape["lineIds"])
+            chunk["lineNumbers"] = [positions[lid] for lid in shape["lineIds"]]
+            chunk["label"] = shape.get("label")
     if poem.text_source == "reader" and poem.edition_text and structure:
         from app.services.reader_text.edition import edition_lines
 

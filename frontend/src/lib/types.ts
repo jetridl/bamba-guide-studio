@@ -52,6 +52,9 @@ export type PoemChunk = {
   sectionId?: string | null
   orderIndex: number
   text: string
+  lineIds?: string[]
+  lineNumbers?: number[]
+  label?: string | null
   metadata: Record<string, unknown>
 }
 
@@ -65,6 +68,7 @@ export type GuidePage = {
   prompt?: string | null
   chunkIds: string[]
   roundType?: RoundType | null
+  metadata?: Record<string, unknown>
 }
 
 export type GuideSession = {

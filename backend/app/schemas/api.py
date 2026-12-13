@@ -17,6 +17,7 @@ class PagePatch(CamelModel):
     chunk_ids: list[str] | None = Field(default=None, alias="chunkIds")
     round_type: str | None = Field(default=None, alias="roundType")
     order_index: int | None = Field(default=None, alias="orderIndex")
+    metadata: dict[str, Any] | None = None
 
 
 class SessionPatch(CamelModel):

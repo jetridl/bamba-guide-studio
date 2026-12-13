@@ -36,6 +36,10 @@ def validate_guide(guide: Guide) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     _schema_issues(guide, issues)
     _editorial_issues(guide, issues)
+    from app.services.game_pages import game_page_errors
+
+    for error in game_page_errors(build_guided_plan(guide)):
+        issues.append(_issue("blocking", error["code"], error["message"], "page", error["target"], "metadata.lineIds"))
     if (guide.metadata_json or {}).get("learningChunkPerSession"):
         _learning_chunk_issues(guide, issues)
     if guide.poem.text_source == "reader":
@@ -59,6 +63,15 @@ def _learning_chunk_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
         else:
             introduced.extend(today[0].chunk_ids_json)
     chunks = sorted(structure.get("chunks", []), key=lambda item: item["orderIndex"])
+    if any(len(chunk["lineIds"]) > 6 for chunk in chunks):
+        issues.append(_issue("blocking", "learning_chunk_too_long",
+                             "A learning chunk must contain no more than six lines.", "guide", guide.external_id))
+    if (guide.metadata_json or {}).get("stanzaAwareLearningChunks") is True:
+        stanzas = {line["id"]: line["stanzaId"] for line in structure.get("lines", [])}
+        if any(len({stanzas.get(lid) for lid in chunk["lineIds"]}) != 1 for chunk in chunks):
+            issues.append(_issue("blocking", "learning_chunk_stanza_order",
+                                 "Keep authored learning chunks within their original stanzas.",
+                                 "guide", guide.external_id))
     line_ids = [lid for chunk in chunks for lid in chunk["lineIds"]]
     expected = [line["id"] for line in sorted(structure.get("lines", []), key=lambda item: item["orderIndex"])]
     if introduced != [chunk["id"] for chunk in chunks] or line_ids != expected:

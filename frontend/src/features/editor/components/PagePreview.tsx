@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import ReactMarkdown from "react-markdown"
 
-import { GAME_PAGE_TYPES, getEffectiveChunks } from "@/features/editor/guideHelpers"
+import { GAME_PAGE_TYPES, getEffectiveChunks, getGameLineOptions, getPageLineSelection } from "@/features/editor/guideHelpers"
 import { api } from "@/lib/api"
 import type { GuideDetail, GuidePage, GuideSession } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -60,7 +60,11 @@ export function PagePreview({
   ])
   const shown = page ? { ...page, title: rawTitle, bodyMarkdown: rawBody, prompt: rawPrompt } : null
   const [gamePosition, setGamePosition] = useState({ pageId: "", index: 0 })
-  const gameLines = linkedChunks.flatMap((chunk) => chunk.text.split(/\r?\n/).filter((line) => line.trim()))
+  const selectedLineIds = page ? getPageLineSelection(page) : null
+  const lineOptions = page && session ? getGameLineOptions(guide, session, page) : []
+  const gameLines = selectedLineIds
+    ? selectedLineIds.map((id) => lineOptions.find((line) => line.id === id)?.text ?? "").filter((line) => line.trim())
+    : linkedChunks.flatMap((chunk) => chunk.text.split(/\r?\n/).filter((line) => line.trim()))
   const promptSize = guide.metadata.learningChunkPerSession === true ? 2 : Math.max(1, gameLines.length)
   const promptCount = Math.ceil(gameLines.length / promptSize)
   const promptIndex = Math.min(gamePosition.pageId === page?.id ? gamePosition.index : 0, Math.max(0, promptCount - 1))

@@ -362,6 +362,10 @@ def patch_page(db: Session, page: GuidePage, patch: PagePatch) -> dict[str, Any]
             value = value or []
             edited = edited or list(page.chunk_ids_json or []) != value
             page.chunk_ids_json = value
+        elif key == "metadata":
+            value = value or {}
+            edited = edited or (page.metadata_json or {}) != value
+            page.metadata_json = value
         elif key == "round_type":
             continue
         else:
