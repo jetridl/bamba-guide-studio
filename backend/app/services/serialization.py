@@ -6,6 +6,7 @@ from sqlalchemy.orm import object_session
 
 from app.models import Guide, GuidePage, GuideReviewComment, GuideSession, Poem, PoemChunk
 from app.services.chunk_ordering import chunk_sort_key
+from app.services.guide_structure import structure_for_guide
 from app.services.page_types import derive_round_type
 
 
@@ -51,7 +52,13 @@ def chunk_to_dict(chunk: PoemChunk) -> dict[str, Any]:
     }
 
 
-def poem_to_dict(poem: Poem) -> dict[str, Any]:
+def poem_to_dict(poem: Poem, structure: dict[str, Any] | None = None) -> dict[str, Any]:
+    chunks = sorted(poem.chunks, key=chunk_sort_key)
+    if structure is not None:
+        by_id = {chunk.external_id: chunk for chunk in chunks}
+        chunks = [by_id[item["id"]] for item in sorted(
+            structure.get("chunks", []), key=lambda item: item["orderIndex"])
+            if item["id"] in by_id]
     return {
         "id": str(poem.id),
         "externalId": poem.external_id,
@@ -61,9 +68,24 @@ def poem_to_dict(poem: Poem) -> dict[str, Any]:
         "year": poem.year,
         "metadata": poem.metadata_json or {},
         **({"coverImage": poem.cover_image_json} if poem.cover_image_json else {}),
-        "chunks": [chunk_to_dict(chunk) for chunk in sorted(poem.chunks, key=chunk_sort_key)],
+        "chunks": _preview_chunks(poem, chunks, structure),
         **reader_text_to_dict(poem),
     }
+
+
+def _preview_chunks(poem: Poem, chunks: list[PoemChunk], structure: dict[str, Any] | None) -> list[dict[str, Any]]:
+    result = [chunk_to_dict(chunk) for chunk in chunks]
+    if poem.text_source == "reader" and poem.edition_text and structure:
+        from app.services.reader_text.edition import edition_lines
+
+        lines = sorted(structure["lines"], key=lambda line: line["orderIndex"])
+        texts = edition_lines(poem.edition_text)
+        if len(lines) == len(texts):
+            by_line = {line["id"]: text for line, text in zip(lines, texts)}
+            by_chunk = {chunk["id"]: chunk for chunk in structure["chunks"]}
+            for chunk in result:
+                chunk["text"] = "\n".join(by_line[lid] for lid in by_chunk[chunk["externalId"]]["lineIds"])
+    return result
 
 
 def reader_text_to_dict(poem: Poem) -> dict[str, Any]:
@@ -152,7 +174,7 @@ def guide_to_dict(guide: Guide) -> dict[str, Any]:
         **attribution(db, guide),
         "status": guide.status,
         "metadata": guide.metadata_json or {},
-        "poem": poem_to_dict(guide.poem),
+        "poem": poem_to_dict(guide.poem, structure_for_guide(guide)),
         "sessions": [session_to_dict(session) for session in sorted(guide.sessions, key=lambda item: item.order_index)],
         "reviewSummary": {
             "openComments": len([comment for comment in comments if comment.status == "open"]),

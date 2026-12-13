@@ -36,10 +36,35 @@ def validate_guide(guide: Guide) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     _schema_issues(guide, issues)
     _editorial_issues(guide, issues)
+    if (guide.metadata_json or {}).get("learningChunkPerSession"):
+        _learning_chunk_issues(guide, issues)
     if guide.poem.text_source == "reader":
         _reader_text_issues(guide, issues)
     blocking_count = len([issue for issue in issues if issue["severity"] == "blocking"])
     return {"valid": blocking_count == 0, "blockingCount": blocking_count, "issues": issues}
+
+
+def _learning_chunk_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
+    from app.services.guide_structure import structure_for_guide
+
+    structure = structure_for_guide(guide) or {}
+    introduced = []
+    for session in sorted(guide.sessions, key=lambda item: item.order_index):
+        today = [page for page in session.pages
+                 if (page.metadata_json or {}).get("scope") == "today_chunks"]
+        if len(today) != 1 or len(today[0].chunk_ids_json or []) != 1:
+            issues.append(_issue("blocking", "learning_chunk_count",
+                                 "Each session must introduce exactly one learning chunk.",
+                                 "session", session.external_id))
+        else:
+            introduced.extend(today[0].chunk_ids_json)
+    chunks = sorted(structure.get("chunks", []), key=lambda item: item["orderIndex"])
+    line_ids = [lid for chunk in chunks for lid in chunk["lineIds"]]
+    expected = [line["id"] for line in sorted(structure.get("lines", []), key=lambda item: item["orderIndex"])]
+    if introduced != [chunk["id"] for chunk in chunks] or line_ids != expected:
+        issues.append(_issue("blocking", "learning_chunk_partition",
+                             "Learning chunks must introduce every poem line once, in poem order.",
+                             "guide", guide.external_id))
 
 
 def _schema_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
@@ -64,7 +89,11 @@ def _editorial_issues(guide: Guide, issues: list[dict[str, Any]]) -> None:
     if not guide.sessions:
         issues.append(_issue("blocking", "no_sessions", "Guide has no sessions.", "guide", guide.external_id))
 
-    chunk_ids = {chunk.external_id for chunk in guide.poem.chunks}
+    from app.services.guide_structure import structure_for_guide
+
+    structure = structure_for_guide(guide)
+    chunk_ids = ({chunk["id"] for chunk in structure["chunks"]} if structure
+                 else {chunk.external_id for chunk in guide.poem.chunks})
     session_orders = Counter(session.order_index for session in guide.sessions)
     for order, count in session_orders.items():
         if count > 1:

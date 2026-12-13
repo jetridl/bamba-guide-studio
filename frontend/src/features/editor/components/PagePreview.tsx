@@ -59,6 +59,12 @@ export function PagePreview({
     page?.prompt ?? null,
   ])
   const shown = page ? { ...page, title: rawTitle, bodyMarkdown: rawBody, prompt: rawPrompt } : null
+  const [gamePosition, setGamePosition] = useState({ pageId: "", index: 0 })
+  const gameLines = linkedChunks.flatMap((chunk) => chunk.text.split(/\r?\n/).filter((line) => line.trim()))
+  const promptSize = guide.metadata.learningChunkPerSession === true ? 2 : Math.max(1, gameLines.length)
+  const promptCount = Math.ceil(gameLines.length / promptSize)
+  const promptIndex = Math.min(gamePosition.pageId === page?.id ? gamePosition.index : 0, Math.max(0, promptCount - 1))
+  const promptLines = gameLines.slice(promptIndex * promptSize, (promptIndex + 1) * promptSize)
 
   return (
     <article className={cn("flex min-h-0 flex-col px-6 py-7", className)}>
@@ -73,10 +79,19 @@ export function PagePreview({
           <p className="text-[15px] text-bamba-muted">Choose a page to see it here.</p>
         ) : GAME_PAGE_TYPES.has(page.type) ? (
           <div className="flex flex-col gap-3">
-            {linkedChunks.map((chunk) => (
-              <div key={chunk.id} className="rounded-xl border border-bamba-border bg-bamba-quiet-surface p-3">
+            {promptCount > 1 ? (
+              <nav aria-label="Game prompts" className="flex items-center justify-between gap-2 text-sm text-bamba-muted">
+                <button type="button" disabled={promptIndex === 0} className="disabled:opacity-40"
+                  onClick={() => setGamePosition({ pageId: page.id, index: promptIndex - 1 })}>Previous</button>
+                <span>Prompt {promptIndex + 1} of {promptCount}</span>
+                <button type="button" disabled={promptIndex + 1 === promptCount} className="disabled:opacity-40"
+                  onClick={() => setGamePosition({ pageId: page.id, index: promptIndex + 1 })}>Next</button>
+              </nav>
+            ) : null}
+            {promptLines.map((line, lineIndex) => (
+              <div key={lineIndex} className="rounded-xl border border-bamba-border bg-bamba-quiet-surface p-3">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-                  {chunk.text.split(" ").map((word, index) => {
+                  {line.split(/\s+/).map((word, index) => {
                     const hidden = page.type === "full_chunk_typing_game" || index % 3 === 1
                     return (
                       <span

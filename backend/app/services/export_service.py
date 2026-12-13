@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Guide, GuidePage, GuideSession, PoemChunk
 from app.services.chunk_ordering import chunk_sort_key
+from app.services.guide_structure import structure_for_guide
 from app.services.json_schema import guide_schema_name, validate_json_schema
 from app.services.page_types import CHUNK_SCOPED_PAGE_TYPES, derive_round_type, is_whole_poem_page
 
@@ -118,7 +119,7 @@ def _reader_text_plan(guide: Guide) -> dict[str, Any]:
     equal what the edition produces.
     """
     poem = guide.poem
-    structure = poem.structure_json or _poem_structure(guide, sorted(poem.chunks, key=chunk_sort_key))
+    structure = _poem_structure(guide, sorted(poem.chunks, key=chunk_sort_key))
     lines = [{key: value for key, value in line.items() if key != "text"} for line in structure.get("lines", [])]
     reader_text: dict[str, Any] = {key: value for key, value in (poem.reader_text_json or {}).items()
                                    if key in {"algorithm", "wordCount", "sha256", "hints"}}
@@ -156,8 +157,9 @@ def _reader_text_plan(guide: Guide) -> dict[str, Any]:
 
 
 def _poem_structure(guide: Guide, chunks: list[PoemChunk]) -> dict[str, Any]:
-    if guide.poem.structure_json:
-        return guide.poem.structure_json
+    structure = structure_for_guide(guide)
+    if structure:
+        return structure
     stanzas: list[dict[str, Any]] = []
     lines: list[dict[str, Any]] = []
     exported_chunks: list[dict[str, Any]] = []

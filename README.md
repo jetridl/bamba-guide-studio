@@ -350,3 +350,7 @@ cd frontend
 npm run build
 npm run lint
 ```
+
+### Learning chunks and game prompts
+
+A new guide can store the full passage learned in one session as one chunk. Today’s Lines shows that complete passage; a game round references the same chunk once. The Flutter app presents the round in prompts of at most two lines, and the Studio game preview provides Previous/Next to inspect those prompts. The chunk remains the unit of learning and progress. Earlier split-chunk guides continue to work. Structural revisions retain retired database chunks for saved guide versions while the latest editor and export select the current structure.
