@@ -10,6 +10,7 @@ import { OWN_WORK_HINT } from "@/components/AttributionLine"
 import { DailyChunksForm } from "@/features/editor/components/DailyChunksForm"
 import { PageForm } from "@/features/editor/components/PageForm"
 import { PagePreview } from "@/features/editor/components/PagePreview"
+import { ReadView } from "@/features/editor/components/ReadView"
 import { ReviewNotes } from "@/components/ReviewNotes"
 import { SaveState } from "@/features/editor/components/SaveState"
 import { SessionsNavigator } from "@/features/editor/components/SessionsNavigator"
@@ -36,6 +37,8 @@ export function DesktopEditor({
   editor,
   guide,
   selectedPageId,
+  mode,
+  onSetMode,
   onSelectPage,
   onOpenActions,
   onOpenPublish,
@@ -44,6 +47,9 @@ export function DesktopEditor({
   editor: GuideEditorState
   guide: GuideDetail
   selectedPageId: string | null
+  /** Pages is the three-pane editor; Read is the whole guide in one column. */
+  mode: "pages" | "read"
+  onSetMode: (mode: "pages" | "read") => void
   onSelectPage: (pageId: string) => void
   onOpenActions: () => void
   onOpenPublish: () => void
@@ -130,6 +136,17 @@ export function DesktopEditor({
             <SaveState state={editor.saving} savedAt={editor.savedAt} readOnly={editor.readOnly} onRetry={() => void editor.flush()} />
           </p>
         </div>
+        <div className="w-[190px] shrink-0">
+          <Segmented
+            label="Pages or read"
+            value={mode}
+            onChange={onSetMode}
+            options={[
+              { value: "pages", label: "Pages" },
+              { value: "read", label: "Read" },
+            ]}
+          />
+        </div>
         <button
           type="button"
           onClick={onOpenPublish}
@@ -179,6 +196,23 @@ export function DesktopEditor({
 
       {banners}
 
+      {mode === "read" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto bg-bamba-bg">
+          <ReadView
+            guide={guide}
+            comments={editor.comments}
+            readOnly={editor.readOnly}
+            phone={false}
+            saving={editor.saving}
+            onUpdate={editor.updatePage}
+            onOpenPage={(pageId) => {
+              onSetMode("pages")
+              onSelectPage(pageId)
+            }}
+          />
+        </div>
+      ) : (
+      <>
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[320px] shrink-0 overflow-y-auto border-r border-bamba-border bg-bamba-bg-top md:block">
           <SessionsNavigator
@@ -289,6 +323,8 @@ export function DesktopEditor({
           </Sheet>
         </>
       ) : null}
+      </>
+      )}
     </div>
   )
 }

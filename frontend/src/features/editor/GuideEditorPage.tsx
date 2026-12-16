@@ -14,6 +14,7 @@ import { useGuideEditor } from "@/features/editor/useGuideEditor"
 import { useIsPhone } from "@/lib/useMediaQuery"
 
 const PAGES_PREFIX = "pages/"
+const READ_PATH = "read"
 
 export function GuideEditorPage() {
   const params = useParams()
@@ -32,6 +33,9 @@ export function GuideEditorPage() {
     return raw ? decodeURIComponent(raw) : null
   }, [rest])
 
+  // Read mode lives in the URL, so a reload, a share or the back button keeps it.
+  const mode: "pages" | "read" = rest === READ_PATH ? "read" : "pages"
+
   const { guide, flush, refreshValidation } = editor
 
   const goToPage = useCallback(
@@ -46,6 +50,8 @@ export function GuideEditorPage() {
   // daily-chunks id on a phone all land somewhere sensible.
   useEffect(() => {
     if (!guide) return
+    // Read mode holds no page, so it is never sent to one.
+    if (mode === "read") return
     const known = selectedPageId ? knownPageId(guide, selectedPageId) : false
     if (phone) {
       if (selectedPageId && (!known || isDailyChunksId(selectedPageId))) goToPage(null, true)
@@ -54,7 +60,19 @@ export function GuideEditorPage() {
     if (known) return
     const first = guide.sessions[0]?.pages[0]?.id
     if (first) goToPage(first, true)
-  }, [goToPage, guide, phone, selectedPageId])
+  }, [goToPage, guide, mode, phone, selectedPageId])
+
+  const setMode = useCallback(
+    (next: "pages" | "read") => {
+      void flush()
+      if (next === "read") {
+        navigate(`/guides/${guideId}/${READ_PATH}`)
+        return
+      }
+      goToPage(null, false)
+    },
+    [flush, goToPage, guideId, navigate],
+  )
 
   const selectPage = useCallback(
     (pageId: string) => {
@@ -171,6 +189,8 @@ export function GuideEditorPage() {
           editor={editor}
           guide={guide}
           selectedPageId={selectedPageId}
+          mode={mode}
+          onSetMode={setMode}
           onSelectPage={selectPage}
           onBack={() => {
             void flush()
@@ -191,6 +211,8 @@ export function GuideEditorPage() {
         editor={editor}
         guide={guide}
         selectedPageId={selectedPageId}
+        mode={mode}
+        onSetMode={setMode}
         onSelectPage={selectPage}
         onOpenActions={() => setActionsOpen(true)}
         onOpenPublish={openPublish}

@@ -169,6 +169,26 @@ that need a file picker, such as Import review, stay visible but disabled, with
 
 ---
 
+## 4.8 Read through
+
+A guide has two modes, side by side in its header: **Pages** (the three-pane
+editor) and **Read**. Read is the whole guide in one column, in reading order,
+at `/guides/<id>/read`, so a reload or the back button keeps it.
+
+- One card per page: the type chip, the title, the body.
+- A filter row of page types, each with its count. Choosing one keeps the
+  session markers, so "Session 1 · An unseen arrival" and "Session 2 · Crimson
+  joy" still frame their pages and the arc of one type stays visible.
+- Bodies read in the app's own setting: prose in EB Garamond 19/1.65, poetry at
+  21. Markdown renders.
+- Everything is editable in place. A block is prose until the pointer rests on
+  it, which washes it warm; clicking turns it into a field with the same type
+  at the same position, so no word moves. Markdown shows raw while you work.
+- The poem's own lines stay read-only, as they are everywhere in the Studio.
+  Page type, chunk links and order stay in Pages.
+- Saving is the editor's own queue, so the header still says Saved 12:04, and
+  Approve or Publish still refuses after a failed send.
+
 ## 5. States and language
 
 - Save state is always visible: "Saved 12:04", "Saving", or a failure banner

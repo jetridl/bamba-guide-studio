@@ -8,6 +8,7 @@ import { ListRow, ListSurface, SectionHeading } from "@/components/bamba/Surface
 import { CountBadge, GuideStatusPill, NotPublishedPill, Pill, StateDot } from "@/components/bamba/pills"
 import { OWN_WORK_HINT } from "@/components/AttributionLine"
 import { PageForm } from "@/features/editor/components/PageForm"
+import { ReadView } from "@/features/editor/components/ReadView"
 import { PagePreview } from "@/features/editor/components/PagePreview"
 import { ReadinessStrip } from "@/features/editor/components/Readiness"
 import { ReviewNotes } from "@/components/ReviewNotes"
@@ -36,6 +37,8 @@ export function PhoneEditor({
   editor,
   guide,
   selectedPageId,
+  mode,
+  onSetMode,
   onSelectPage,
   onBack,
   onOpenActions,
@@ -45,6 +48,9 @@ export function PhoneEditor({
   editor: GuideEditorState
   guide: GuideDetail
   selectedPageId: string | null
+  /** Pages is the guide's own list; Read is every page in one column. */
+  mode: "pages" | "read"
+  onSetMode: (mode: "pages" | "read") => void
   onSelectPage: (pageId: string) => void
   onBack: () => void
   onOpenActions: () => void
@@ -52,11 +58,26 @@ export function PhoneEditor({
   banners: React.ReactNode
 }) {
   const selected = findSelectedPage(guide, selectedPageId)
+  if (mode === "read") {
+    return (
+      <ReadScreen
+        editor={editor}
+        guide={guide}
+        mode={mode}
+        onSetMode={onSetMode}
+        onSelectPage={onSelectPage}
+        onOpenActions={onOpenActions}
+        banners={banners}
+      />
+    )
+  }
   if (!selected) {
     return (
       <GuideOverview
         editor={editor}
         guide={guide}
+        mode={mode}
+        onSetMode={onSetMode}
         onSelectPage={onSelectPage}
         onOpenActions={onOpenActions}
         onOpenPublish={onOpenPublish}
@@ -117,9 +138,79 @@ function PhoneHeader({
   )
 }
 
+/** The two ways to look at a guide, in reach of a thumb. */
+function ModeToggle({
+  mode,
+  onSetMode,
+  className,
+}: {
+  mode: "pages" | "read"
+  onSetMode: (mode: "pages" | "read") => void
+  className?: string
+}) {
+  return (
+    <div className={className}>
+      <Segmented
+        label="Pages or read"
+        value={mode}
+        onChange={onSetMode}
+        options={[
+          { value: "pages", label: "Pages" },
+          { value: "read", label: "Read" },
+        ]}
+      />
+    </div>
+  )
+}
+
+/** Every page of the guide in one column, filterable, editable in place. */
+function ReadScreen({
+  editor,
+  guide,
+  mode,
+  onSetMode,
+  onSelectPage,
+  onOpenActions,
+  banners,
+}: {
+  editor: GuideEditorState
+  guide: GuideDetail
+  mode: "pages" | "read"
+  onSetMode: (mode: "pages" | "read") => void
+  onSelectPage: (pageId: string) => void
+  onOpenActions: () => void
+  banners: React.ReactNode
+}) {
+  return (
+    <div className="min-h-dvh bg-linear-to-b from-bamba-bg-top to-bamba-bg pb-10 text-bamba-ink">
+      <PhoneHeader back={{ to: "/guides" }} label="Guides" onOpenActions={onOpenActions} />
+      <div className="px-5 pt-1 pb-3">
+        <h1 className="font-heading text-[30px] leading-tight font-semibold">{guide.poem.title}</h1>
+        <p className="mt-1 text-[15px] text-bamba-muted">by {guide.poem.author}</p>
+        <ModeToggle mode={mode} onSetMode={onSetMode} className="mt-3" />
+      </div>
+      <div className="flex flex-col gap-3 px-5">{banners}</div>
+      <ReadView
+        guide={guide}
+        comments={editor.comments}
+        readOnly={editor.readOnly}
+        phone
+        saving={editor.saving}
+        onUpdate={editor.updatePage}
+        onOpenPage={(pageId) => {
+          onSetMode("pages")
+          onSelectPage(pageId)
+        }}
+      />
+    </div>
+  )
+}
+
 function GuideOverview({
   editor,
   guide,
+  mode,
+  onSetMode,
   onSelectPage,
   onOpenActions,
   onOpenPublish,
@@ -127,6 +218,8 @@ function GuideOverview({
 }: {
   editor: GuideEditorState
   guide: GuideDetail
+  mode: "pages" | "read"
+  onSetMode: (mode: "pages" | "read") => void
   onSelectPage: (pageId: string) => void
   onOpenActions: () => void
   onOpenPublish: () => void
@@ -156,6 +249,7 @@ function GuideOverview({
           {guide.version === 0 && !isPublished(guide) ? <NotPublishedPill publishedVersion={guide.publishedVersion} /> : null}
           <SaveState state={editor.saving} savedAt={editor.savedAt} readOnly={editor.readOnly} onRetry={() => void editor.flush()} />
         </div>
+        <ModeToggle mode={mode} onSetMode={onSetMode} className="mt-4" />
       </div>
 
       <div className="flex flex-col gap-4 px-5 pt-4">
